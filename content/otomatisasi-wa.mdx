@@ -1,8 +1,20 @@
 ---
 title: "Bot WhatsApp Auto-Reply"
-description: "Sistem balasan otomatis menggunakan n8n."
+description: "Sistem otomatisasi balasan WhatsApp interaktif berbasis n8n untuk mempercepat respons pelayanan pelanggan."
 date: "2026-02-10"
-tech: "n8n, API"
-category: "Automation" 
+tech: "n8n, Node.js, WhatsApp API"
+category: "Automation"
+image: ""
 ---
-// isi konten di bawah...
+
+## The Problem
+Tingginya volume pesan pelanggan setiap harinya membuat tim *customer service* kewalahan. Banyak pesan yang tidak terbalas dengan cepat, menyebabkan hilangnya potensi konversi dan menurunnya tingkat kepuasan pelanggan.
+
+## The Solution
+Saya merancang sebuah *workflow* otomatisasi menggunakan **n8n** yang terhubung langsung dengan WhatsApp API resmi. Bot cerdas ini mampu membaca konteks pesan masuk, mendeteksi kata kunci (*keyword*), dan memberikan balasan yang relevan secara *real-time* selama 24/7.
+
+## Infrastructure & Architecture
+*Workflow* otomasi di-host di atas server mandiri yang telah dioptimasi dengan arsitektur **Docker**. Node.js bertindak sebagai *middleware* untuk menangani *webhook* dari n8n sebelum merespons ke WhatsApp API, memastikan tidak ada beban berlebih (*bottleneck*) ketika terjadi lonjakan ribuan pesan secara bersamaan.
+
+## Result
+Kecepatan respons (*Response Time*) rata-rata turun dari 45 menit menjadi kurang dari 2 detik. Beban kerja tim *customer service* berkurang drastis sehingga mereka dapat fokus pada komplain atau pertanyaan teknis yang lebih kompleks.

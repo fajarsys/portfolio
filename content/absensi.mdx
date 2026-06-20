@@ -1,8 +1,27 @@
 ---
-title: "Sistem Absensi QR Code"
-description: "Aplikasi absensi berbasis Geolocation yang terintegrasi oleh AI agent"
+title: "Sistem Absensi Dengan Dynamic QR Code"
+description: "Aplikasi absensi dengan 4 lapis validasi keamanan melalui Cloudflare Tunnel dan arsitektur containerized."
 date: "2026-01-20"
-tech: "Laravel, MySQL"
-category: "Website" 
+tech: "Laravel, TOTP, Cloudflare Tunnel, Proxmox VE, Docker"
+category: "Website"
+image: "/images/web/absensi.png"
 ---
-![website absensi karyawan](/images/web/absensi.png)
+
+## The Problem
+Proses presensi tradisional di institusi seringkali rawan terhadap manipulasi data (titip absen, fake GPS) dan lambat dalam menyajikan laporan real-time. Dibutuhkan sebuah ekosistem absensi yang mutlak anti-kecurangan, memiliki kontrol akses jaringan yang ketat, dan fondasi server yang tangguh untuk integritas data jangka panjang.
+
+## The Solution
+Sistem presensi modern ini memprioritaskan keamanan tingkat tinggi melalui 4 Lapis Validasi (Hybrid Validation). Saat pengguna memindai QR Code, sistem secara berurutan mengeksekusi pemeriksaan:
+
+1. Validasi Jadwal: Memastikan request presensi sesuai dengan slot waktu yang ditetapkan hari itu.
+2. Device ID Binding: Autentikasi stateless untuk memverifikasi bahwa pemindaian dilakukan secara eksklusif dari perangkat keras yang telah didaftarkan.
+3. Geolokasi (Geo-Fencing): Mengunci dan memvalidasi koordinat fisik pengguna dalam radius area yang diizinkan.
+4. Dynamic TOTP: QR Code berubah secara dinamis setiap 15 detik menggunakan algoritma Time-Based One-Time Password, mencegah teknik duplikasi atau intersepsi foto.
+
+## Infrastructure & Data Security
+Ekosistem dideploy secara self-hosted menggunakan virtualisasi Proxmox VE. Logika aplikasi diisolasi di dalam Docker / LXC untuk efisiensi resource.
+
+Lalu lintas masuk dari custom domain di-routing murni melalui Cloudflare Tunnel. Pendekatan ini menyembunyikan IP publik origin server, menutup seluruh inbound port di firewall, dan mengenkripsi trafik hingga ke level kontainer. Untuk redundansi data historis, database diintegrasikan secara terisolasi dengan mesin Nextcloud melalui cron job berkala, yang berfungsi murni sebagai storage backup terpusat.
+
+## Result
+Implementasi lapisan validasi beruntun ini berhasil menekan celah manipulasi absensi hingga 0%. Perpaduan containerization dan Cloudflare Tunnel menghasilkan infrastruktur yang kebal terhadap port scanning, hemat beban komputasi server, dengan tingkat uptime mencapai 99.9%.

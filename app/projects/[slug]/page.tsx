@@ -35,6 +35,17 @@ export default async function ProjectDetail({ params }: { params: { slug: string
               </span>
             ))}
           </div>
+
+          {/* --- COVER IMAGE --- */}
+          {meta.image && (
+            <div className="mt-16 w-full rounded-2xl overflow-hidden border border-gray-800 shadow-2xl relative bg-gray-900">
+              <img 
+                src={meta.image} 
+                alt={meta.title || "Project Cover Image"} 
+                className="w-full h-auto max-h-[500px] object-cover hover:scale-[1.02] transition-transform duration-700"
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -50,7 +61,7 @@ export default async function ProjectDetail({ params }: { params: { slug: string
       <div className="max-w-4xl mx-auto px-6 py-20 border-t border-gray-800 text-center">
         <h3 className="text-2xl font-bold mb-4">Tertarik dengan proyek ini?</h3>
         <Link 
-          href="mailto:kontak@kamu.com" 
+          href="mailto:budimanfajar145@gmail.com" 
           className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition"
         >
           Hubungi Saya

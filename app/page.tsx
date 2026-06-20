@@ -2,11 +2,14 @@
 import Link from 'next/link';
 import { getProjects } from '@/lib/mdx';
 import ProjectList from '@/components/ProjectList';
+import FadeIn from '@/components/FadeIn';
+import { Mail, Server } from 'lucide-react';
 
-// Ikon Sosial (Contoh Sederhana)
-const MailIcon = () => <span>✉️</span>;
-const GithubIcon = () => <span>🐱</span>;
-const LinkedinIcon = () => <span>🔗</span>;
+const GithubIcon = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.02c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A4.8 4.8 0 0 0 8 18v4"></path>
+  </svg>
+);
 
 export default function Home() {
   const projects = getProjects();
@@ -20,11 +23,13 @@ export default function Home() {
 
       {/* 1. NAVBAR ATAS */}
       <nav className="flex items-center justify-between mb-24 relative z-10">
-        <div className="text-2xl font-black text-white">ID</div> {/* Logo Inisial */}
+        <div className="text-2xl font-black text-white flex items-center gap-2">
+          <Server className="w-8 h-8 text-blue-500" />
+          <span>BUDI<span className="text-blue-500">.</span></span>
+        </div>
         <div className="flex gap-6 text-xl text-gray-500">
-          <Link href="mailto:email@contoh.com" className="hover:text-white transition"><MailIcon /></Link>
-          <Link href="#" className="hover:text-white transition"><GithubIcon /></Link>
-          <Link href="#" className="hover:text-white transition"><LinkedinIcon /></Link>
+          <Link href="mailto:budimanfajar145@gmail.com" className="hover:text-white transition"><Mail className="w-6 h-6" /></Link>
+          <Link href="https://github.com/anggaslenting178" target="_blank" className="hover:text-white transition"><GithubIcon className="w-6 h-6" /></Link>
         </div>
       </nav>
 
@@ -33,18 +38,20 @@ export default function Home() {
         
         {/* === SISI KIRI: HERO (Welcome) === */}
         <div className="lg:w-1/2 flex flex-col justify-center">
-          <h1 className="text-7xl md:text-8xl font-black text-white mb-8 tracking-tighter">
-            Welcome<span className="text-blue-500">.</span>
-          </h1>
-          <div className="prose prose-lg prose-slate prose-invert max-w-none">
+          <FadeIn delay={0.1}>
+            <h1 className="text-6xl md:text-7xl font-black text-white mb-8 tracking-tighter">
+              Hi, I'm <span className="text-blue-500">Budi.</span>
+            </h1>
+          </FadeIn>
+          <FadeIn delay={0.2} className="prose prose-lg prose-slate prose-invert max-w-none">
             <p>
-              My name is **Ian Dunkerley**, I'm a front-end developer based in Torquay, Devon, UK.
-              I have developed many types of front-ends from well know DJ applications to Ecommerce booking platforms.
+              I am a Systems Architect and Web Developer passionate about bridging the gap between robust server infrastructure and modern web applications.
             </p>
             <p>
-              I'm passionate about cutting-edge, pixel-perfect, beautiful interfaces and intuitively implemented UX.
+              My expertise revolves around designing scalable server architectures using Proxmox, LXC, and Virtual Machines, optimizing network gateways, and automating workflows with GitHub Cronjobs. 
+              I build environments that don't just work—they perform flawlessly.
             </p>
-          </div>
+          </FadeIn>
         </div>
 
         {/* === SISI KANAN: PROJECTS (Kartu-kartu) === */}
@@ -60,7 +67,7 @@ export default function Home() {
 
       {/* 3. FOOTER */}
       <footer className="mt-24 pt-8 border-t border-gray-900 text-sm text-gray-700 relative z-10 text-right">
-        © 2022 dunks1980.com
+        © {new Date().getFullYear()} Budi. Engineered with precision.
       </footer>
 
     </main>

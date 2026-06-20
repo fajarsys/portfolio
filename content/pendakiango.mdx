@@ -1,8 +1,20 @@
 ---
-title: "Website pendakian Gunung"
-description: "Aplikasi berbasis web pendakian gunung yang bisa dikunjungi siapa saja dan bisa juga mendaftar langsung sesuai gunung yang diinginkan. Tidak hanya mendaftar saja, tetapi anda  juga bisa mendapat teman baru dan disini tersedia juga semua alat pendakian."
+title: "PendakianGo: Portal Booking"
+description: "Platform pendaftaran pendakian gunung berbasis web dengan sistem komunitas dan e-commerce terintegrasi."
 date: "2026-01-20"
-tech: "golang, MySQL,HTML"
-category: "Website" 
+tech: "Golang, MySQL, HTML"
+category: "Website"
+image: ""
 ---
-![website absensi karyawan](/images/web/pendakiango.png)
+
+## The Problem
+Para pendaki gunung sering mengalami kesulitan mencari informasi lengkap dan pendaftaran terpusat untuk berbagai jalur pendakian. Selain itu, belum ada wadah yang menyatukan sistem *booking*, tempat penyewaan alat, dan forum diskusi antar pendaki.
+
+## The Solution
+**PendakianGo** hadir sebagai portal lengkap (All-in-One). Pengguna dapat melihat daftar gunung, mengecek kuota ketersediaan, melakukan pendaftaran *online*, hingga menyewa atau membeli perlengkapan pendakian langsung dari satu aplikasi yang sama. Aplikasi ini juga dilengkapi fitur komunitas agar pengguna bisa mencari teman pendakian (*Open Trip*).
+
+## Infrastructure & Architecture
+*Backend* dikembangkan menggunakan **Golang** untuk memproses permintaan data yang tinggi secara *concurrent*, terutama saat musim pendakian di mana ribuan pengguna mencoba mem-*booking* jadwal di detik yang sama. Database **MySQL** diatur dengan skema yang teroptimasi untuk mencegah terjadinya *double-booking* menggunakan mekanisme *transaction locking*.
+
+## Result
+Sistem berjalan stabil tanpa kendala meskipun menangani ribuan *concurrent users* saat pendaftaran kuota jalur favorit dibuka. Tercipta ekosistem digital yang menghubungkan pengelola taman nasional, penyewa alat, dan pendaki secara transparan.
