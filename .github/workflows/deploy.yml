@@ -55,9 +55,8 @@ jobs:
           # Tarik image terbaru dari GHCR
           docker pull ghcr.io/${{ env.REPO }}/portfolio-nextjs:latest
           
-          # Hentikan container lama
-          docker stop portfolio-app || true
-          docker rm portfolio-app || true
+          # Hentikan dan hapus container lama secara paksa
+          docker rm -f portfolio-app || true
           
           # Jalankan container baru
           docker run -d \
