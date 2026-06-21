@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   # TAHAP 1: Kompilasi di server awan GitHub (Gratis & Cepat)
   build_and_push:
