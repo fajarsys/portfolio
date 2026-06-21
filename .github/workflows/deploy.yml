@@ -1,66 +1,38 @@
-name: Deploy Portfolio via GHCR
+name: Deploy Portfolio to Proxmox LXC
 
 on:
   push:
     branches:
-      - main
-
-permissions:
-  contents: read
-  packages: write
+      - main # Memicu deploy otomatis setiap kali ada kode yang di-push ke branch main
 
 jobs:
-  # TAHAP 1: Kompilasi di server awan GitHub (Gratis & Cepat)
+  # TAHAP 1: Kompilasi di server awan GitHub (Beban berat 1.5GB RAM diproses di sini, bukan di LXC)
   build_and_push:
     runs-on: ubuntu-latest 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      # Mengubah nama repository menjadi huruf kecil untuk tag Docker
-      - name: Set lower case repository name
-        run: |
-          echo "REPO=${GITHUB_REPOSITORY@L}" >> ${GITHUB_ENV}
-
-      # Menggunakan GHCR (Gratis dan langsung terintegrasi dengan akun GitHub)
-      - name: Login to GitHub Container Registry
+      - name: Login to Docker Hub
         uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v5
         with:
           context: .
           push: true
-          tags: ghcr.io/${{ env.REPO }}/portfolio-nextjs:latest
+          tags: id-docker-anda/portfolio-nextjs:latest # <-- Sesuaikan dengan ID Docker Anda
 
-  # TAHAP 2: Deployment di LXC lokal (Hanya butuh memori sangat kecil)
+  # TAHAP 2: Deployment di LXC lokal (Tugas ringan)
   deploy_to_lxc:
     needs: build_and_push
-    runs-on: self-hosted # Memicu runner Proxmox Anda
+    runs-on: self-hosted # <-- Ini akan memanggil runner root di Proxmox Anda
     steps:
-      - name: Set lower case repository name
+      - name: Pull and Restart Container
         run: |
-          echo "REPO=${GITHUB_REPOSITORY@L}" >> ${GITHUB_ENV}
-
-      - name: Login to GHCR (Server Lokal)
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-
-      - name: Pull New Image and Restart Container
-        run: |
-          # Tarik image terbaru dari GHCR
-          docker pull ghcr.io/${{ env.REPO }}/portfolio-nextjs:latest
-          
-          # Hentikan dan hapus container lama secara paksa
-          docker rm -f portfolio-app || true
-          
-          # Jalankan container baru
-          docker run -d \
-            --name portfolio-app \
-            -p 3000:3000 \
-            --restart unless-stopped \
-            ghcr.io/${{ env.REPO }}/portfolio-nextjs:latest
+          cd /app/portfolio
+          docker compose pull
+          docker compose up -d
