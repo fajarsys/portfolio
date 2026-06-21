@@ -61,6 +61,6 @@ jobs:
           # Jalankan container baru
           docker run -d \
             --name portfolio-app \
-            -p 3001:3000 \
+            -p 3000:3000 \
             --restart unless-stopped \
             ghcr.io/${{ env.REPO }}/portfolio-nextjs:latest
