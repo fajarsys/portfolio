@@ -8,7 +8,7 @@ on:
 jobs:
   # TAHAP 1: Kompilasi di server awan GitHub (Beban berat 1.5GB RAM diproses di sini, bukan di LXC)
   build_and_push:
-    runs-on: ubuntu-latest 
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -24,12 +24,12 @@ jobs:
         with:
           context: .
           push: true
-          tags: id-docker-anda/portfolio-nextjs:latest # <-- Sesuaikan dengan ID Docker Anda
+          tags: anggaslenting178/portfolio-nextjs:latest
 
   # TAHAP 2: Deployment di LXC lokal (Tugas ringan)
   deploy_to_lxc:
     needs: build_and_push
-    runs-on: self-hosted # <-- Ini akan memanggil runner root di Proxmox Anda
+    runs-on: self-hosted
     steps:
       - name: Pull and Restart Container
         run: |
