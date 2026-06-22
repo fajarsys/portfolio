@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getProjects } from '@/lib/mdx';
 import ProjectList from '@/components/ProjectList';
 import FadeIn from '@/components/FadeIn';
-import { Mail, Server } from 'lucide-react';
+import { Mail, Server, User } from 'lucide-react';
 
 const GithubIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -28,8 +28,12 @@ export default function Home() {
           <span>BUDI<span className="text-blue-500">.</span></span>
         </div>
         <div className="flex gap-6 text-xl text-gray-500">
-          <Link href="mailto:budimanfajar145@gmail.com" className="hover:text-white transition"><Mail className="w-6 h-6" /></Link>
-          <Link href="https://github.com/anggaslenting178" target="_blank" className="hover:text-white transition"><GithubIcon className="w-6 h-6" /></Link>
+          {/* Tombol About Me / Personal Page */}
+          <Link href="/about" className="hover:text-white transition" title="Tentang Saya">
+            <User className="w-6 h-6" />
+          </Link>
+          <Link href="mailto:budimanfajar145@gmail.com" className="hover:text-white transition" title="Email"><Mail className="w-6 h-6" /></Link>
+          <Link href="https://github.com/anggaslenting178" target="_blank" className="hover:text-white transition" title="GitHub"><GithubIcon className="w-6 h-6" /></Link>
         </div>
       </nav>
 
