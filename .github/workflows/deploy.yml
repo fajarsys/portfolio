@@ -6,7 +6,7 @@ on:
       - main # Memicu deploy otomatis setiap kali ada kode yang di-push ke branch main
 
 jobs:
-  # TAHAP 1: Kompilasi di server awan GitHub (Beban berat 1.5GB RAM diproses di sini, bukan di LXC)
+  # TAHAP 1: Kompilasi di server awan GitHub 
   build_and_push:
     runs-on: ubuntu-latest
     steps:
