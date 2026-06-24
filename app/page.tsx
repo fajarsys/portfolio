@@ -33,7 +33,7 @@ export default function Home() {
             <User className="w-6 h-6" />
           </Link>
           <Link href="mailto:budimanfajar145@gmail.com" className="hover:text-white transition" title="Email"><Mail className="w-6 h-6" /></Link>
-          <Link href="https://github.com/anggaslenting178" target="_blank" className="hover:text-white transition" title="GitHub"><GithubIcon className="w-6 h-6" /></Link>
+          <Link href="https://github.com/fajarsys" target="_blank" className="hover:text-white transition" title="GitHub"><GithubIcon className="w-6 h-6" /></Link>
         </div>
       </nav>
 
