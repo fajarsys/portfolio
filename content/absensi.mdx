@@ -3,7 +3,7 @@ title: "Sistem Absensi Dengan Dynamic QR Code"
 description: "Aplikasi absensi dengan 4 lapis validasi keamanan melalui Cloudflare Tunnel dan arsitektur containerized."
 date: "2026-01-20"
 tech: "Laravel, TOTP, Cloudflare Tunnel, Proxmox VE, Docker"
-category: "Website"
+category: "Website & DevOps"
 image: "/images/web/absensi.png"
 ---
 
@@ -28,8 +28,9 @@ Lalu lintas masuk dari custom domain di-routing murni melalui Cloudflare Tunnel.
 
 ## Result
 
-Sistem ini telah berhasil di-deploy ke *production environment* dan saat ini sedang dalam tahap pengujian lapangan (*field testing*) berskala nyata sebagai bagian dari implementasi Skripsi. 
+Sistem ini telah berhasil di-deploy ke _production environment_ dan saat ini sedang dalam tahap pengujian lapangan (_field testing_) berskala nyata sebagai bagian dari implementasi Skripsi.
 
 Selama fase pengujian awal, arsitektur ini menunjukkan performa yang luar biasa:
-- **Zero Manipulation**: Kombinasi *Geo-Fencing* dan *Dynamic TOTP* terbukti **100% efektif** memblokir berbagai upaya kecurangan (seperti penggunaan Fake GPS dan intersepsi/duplikasi QR Code).
-- **Rock-Solid Stability**: Infrastruktur *container* terbukti kebal terhadap manipulasi jaringan dan berjalan sangat stabil, memberikan *uptime* maksimal tanpa lonjakan beban server yang berarti.
+
+- **Zero Manipulation**: Kombinasi _Geo-Fencing_ dan _Dynamic TOTP_ terbukti **100% efektif** memblokir berbagai upaya kecurangan (seperti penggunaan Fake GPS dan intersepsi/duplikasi QR Code).
+- **Rock-Solid Stability**: Infrastruktur _container_ terbukti kebal terhadap manipulasi jaringan dan berjalan sangat stabil, memberikan _uptime_ maksimal tanpa lonjakan beban server yang berarti.

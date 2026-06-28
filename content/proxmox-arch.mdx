@@ -1,0 +1,44 @@
+---
+title: "High-Efficiency Proxmox Homelab"
+description: "Menyulap laptop bekas menjadi server virtualisasi Proxmox VE yang menopang 6 arsitektur LXC terisolasi untuk lingkungan production dan staging."
+date: "2026-06-27"
+tech: "Proxmox VE, LXC, Docker, Nextcloud, Uptime Kuma"
+category: "Infrastructure"
+image: "/images/other/pve_arsitech.png"
+---
+
+## The Problem
+
+Dalam dunia _engineering_, keterbatasan anggaran bukanlah jalan buntu, melainkan kanvas kosong untuk inovasi. Membutuhkan lingkungan _hosting_ untuk menguji coba berbagai proyek (seperti sistem absensi, _cloud storage_ pribadi, dan _portofolio_) mengharuskan penyewaan banyak VPS yang memakan biaya bulanan tinggi. Dibutuhkan sebuah arsitektur _self-hosted_ yang 100% mandiri, hemat biaya, namun memiliki isolasi tingkat _enterprise_.
+
+## The Solution: Repurposing Old Hardware
+
+Alih-alih menyewa VPS, saya mengambil pendekatan _bare-metal_ dengan menyulap sebuah **laptop bekas** menjadi mesin _server_ tangguh berbasis **Proxmox Virtual Environment (VE)**. Arsitektur ini memungkinkan saya memecah _resource_ laptop yang terbatas menjadi beberapa _virtual server_ yang berjalan independen.
+
+Saya menerapkan segmentasi tingkat tinggi menggunakan arsitektur **Linux Containers (LXC)**. Saat ini, server mengelola 6 buah LXC yang saling terisolasi dengan rapi:
+
+1. **LXC 100 (Absensi)**: Lingkungan _Production_ yang selalu aktif untuk sistem presensi QR Code dinamis.
+2. **LXC 101 (Nextcloud)**: Layanan _cloud storage_ pribadi terpusat.
+3. **LXC 103 (Absensi Staging - Offline)**: _Clone_ cadangan dari sistem absensi yang sengaja tidak diaktifkan. Berfungsi murni sebagai lingkungan pengujian (_sandboxing_) untuk mencegah _server_ utama dari _Error_, sehingga tidak menguras RAM server utama sehari-hari.
+4. **LXC 104 (Nextcloud Staging - Offline)**: _Clone_ cadangan untuk infrastruktur _storage_. Karena laptop bukanlah server fisik yang ideal, _clone_ utuh dari sistem ini juga saya simpan di penyimpanan laptop lokal sebagai _Disaster Recovery Plan_.
+5. **LXC 111 (Portfolio)**: _Container_ khusus untuk menjalankan website portofolio interaktif ini.
+6. **LXC 112 (Monitoring)**: _Command center_ yang didedikasikan murni untuk memantau kesehatan seluruh sistem di atas.
+
+## Network & Security Architecture
+
+Mengingat server fisik ini berada di jaringan rumahan (laptop bekas), keamanan jaringan (_Network Security_) menjadi prioritas absolut. Saya menerapkan arsitektur _Zero Trust_ murni dengan dua gerbang akses yang sepenuhnya terpisah:
+
+1. **Management Access (Tailscale Mesh VPN)**: Saya sama sekali tidak membuka port manajemen (seperti port 22 untuk SSH atau 8006 untuk Proxmox Web GUI) ke internet publik. Akses kontrol penuh ke mesin Proxmox dan _container_ internal (seperti LXC 112 Monitoring) hanya bisa dilakukan secara eksklusif dari Laptop Lokal saya yang terhubung ke jaringan terenkripsi **Tailscale**.
+2. **Public Access (Cloudflare Zero Trust)**: Untuk melayani Klien Publik (pengunjung _website_ atau pengguna sistem absensi), saya menanamkan agen _Cloudflare Tunnel Daemon_ di dalam jaringan. Trafik masuk dari luar akan dirouting melalui _Secure Tunnel_ langsung menuju _Production Environment_ (CT 100, CT 101, CT 111) tanpa perlu membuka satu pun _inbound port_ pada _router_ penyedia layanan internet saya.
+
+## Monitoring, Auto-Recovery & Reliability
+
+Untuk memastikan seluruh infrastruktur bernapas dan beroperasi tanpa hambatan 24/7, saya menerapkan sistem pemantauan berlapis (Internal & Eksternal):
+
+1. **External Node Monitoring (Uptime Kuma)**: Saya meng- _install_ Uptime Kuma di dalam **LXC 112 (Monitoring)**. Bertindak sebagai "satpam digital" tersentralisasi yang memantau detak jantung (PING/HTTP) seluruh _container_ lain secara _real-time_.
+2. **Internal Self-Healing (Monit)**: Di dalam setiap _container_ produksi (Portfolio, Absensi, Nextcloud), saya menanamkan _daemon_ **Monit**. Monit bertugas melakukan patroli keliling di level OS (_internal roving monitoring_). Jika mendeteksi _service_ yang _crash_, Monit akan secara otomatis melakukan tindakan penyembuhan diri (_auto-recovery / restart service_).
+3. **Telegram Alerting**: Sebagai eskalasi terakhir, jika Monit telah melakukan 3x percobaan _self-healing_ namun sistem tetap gagal pulih, sistem akan langsung menembakkan _alert_ darurat ke Telegram pribadi saya. Kombinasi ini memberikan kelegaan pikiran (_peace of mind_) yang mutlak.
+
+## The Result
+
+Berbekal laptop lawas dan Proxmox VE, saya berhasil merancang ekosistem _microservices_ terisolasi layaknya _data center_ skala kecil. Pemisahan ketat antara lingkungan _Production_ dan _Staging_ meminimalkan risiko gangguan sistem utama (_Zero-Day Error_), sementara penggunaan LXC membuktikan efisiensi alokasi CPU dan RAM ke tingkat maksimal.

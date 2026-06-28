@@ -41,10 +41,10 @@ export default function Home() {
       <div className="flex flex-col lg:flex-row gap-16 relative z-10">
         
         {/* === SISI KIRI: HERO (Welcome) === */}
-        <div className="lg:w-1/2 flex flex-col justify-center">
+        <div className="lg:w-1/2 flex flex-col self-start lg:sticky lg:top-32 mb-16 lg:mb-0">
           <FadeIn delay={0.1}>
             <h1 className="text-6xl md:text-7xl font-black text-white mb-8 tracking-tighter">
-              Hi, I'm <span className="text-blue-500">Budi.</span>
+              Hi, I&apos;m <span className="text-blue-500">Budi.</span>
             </h1>
           </FadeIn>
           <FadeIn delay={0.2} className="prose prose-lg prose-slate prose-invert max-w-none">
@@ -53,7 +53,7 @@ export default function Home() {
             </p>
             <p>
               My expertise revolves around designing scalable server architectures using Proxmox, LXC, and Virtual Machines, optimizing network gateways, and automating workflows with GitHub Cronjobs. 
-              I build environments that don't just work—they perform flawlessly.
+              I build environments that don&apos;t just work—they perform flawlessly.
             </p>
           </FadeIn>
         </div>

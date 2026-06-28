@@ -1,0 +1,27 @@
+---
+title: "Modern Web Portfolio & CI/CD Pipeline"
+description: "Pengembangan portofolio web interaktif dengan Next.js yang di-deploy secara otomatis ke arsitektur homelab melalui GitHub Actions dan GHCR."
+date: "2026-06-28"
+tech: "Next.js, TailwindCSS, GitHub Actions, Docker, GHCR"
+category: "Website & DevOps"
+image: "/images/web/portfolio.png"
+---
+
+## The Concept
+
+Portofolio ini tidak sekadar dibangun sebagai pajangan antarmuka (UI), melainkan dirancang sebagai bukti nyata (_Proof of Concept_) dari keahlian saya dalam meracik arsitektur perangkat lunak dan otomatisasi infrastruktur (_DevOps_).
+
+Dibangun di atas fondasi **Next.js (App Router)** dan disempurnakan dengan **TailwindCSS**, website ini menawarkan performa _rendering_ super cepat dengan desain estetika _glassmorphism_ modern yang responsif. Namun, keajaiban sesungguhnya berada di balik layar—pada infrastruktur dan alur _deployment_-nya.
+
+## Architecture & Automated CI/CD
+
+Karena website ini di-_host_ pada server mandiri (_self-hosted_) dengan spesifikasi perangkat keras (RAM) yang sangat terbatas, saya merancang strategi _deployment_ hibrida yang menghemat _resource_ secara drastis:
+
+1. **Cloud Compilation (GitHub Actions)**: Setiap kali ada kode baru yang di-_push_ ke cabang `main`, server awan GitHub (Ubuntu) akan mengambil alih beban kompilasi yang berat. Proses instalasi _dependencies_, _build_ Next.js, dan pembungkusan ke dalam citra _Docker_ (_Dockerization_) sepenuhnya dilakukan di awan.
+2. **GitHub Container Registry (GHCR)**: Citra Docker yang sudah jadi kemudian diunggah secara otomatis ke GHCR sebagai _artifact_ siap pakai.
+3. **Lightweight Local Runner (Fully Automated)**: Sebuah agen _Self-Hosted Runner_ yang _standby_ diam-diam di dalam LXC Proxmox akan otomatis mengambil perintah dari GitHub untuk me-_restart_ _container_ dengan versi terbaru, tanpa saya perlu masuk ke server atau mengetikkan perintah apa pun secara manual.
+4. **Secure Public Exposure**: Setelah _container_ berjalan di `localhost:3000` di dalam mesin Proxmox, aplikasi tidak langsung diekspos ke publik melalui port _router_. Melainkan, lalu lintas publik dari luar dijembatani menggunakan **Cloudflare Tunnel Daemon** yang terhubung secara aman langsung ke _Cloudflare Edge_, memberikan lapis keamanan tambahan dari serangan siber.
+
+## The Result
+
+Dengan pendekatan CI/CD pipeline ini, saya bisa melakukan Zero-Downtime Deployment. Saya cukup memodifikasi kode dari perangkat mana saja, lalu push, dan website akan otomatis ter-update di server lokal tanpa membebani RAM atau CPU server fisik saat proses build berlangsung.

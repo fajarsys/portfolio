@@ -11,7 +11,7 @@ export interface ProjectMeta {
   category?: string;
   tech?: string;
   image?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface Project {
