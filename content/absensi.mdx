@@ -7,30 +7,28 @@ category: "Website & DevOps"
 image: "/images/web/absensi.png"
 ---
 
-## The Problem
+### Absensi Anti-Curang: Saat "Titip Absen" Tidak Lagi Mempan
 
-Proses presensi tradisional di institusi seringkali rawan terhadap manipulasi data (titip absen, fake GPS) dan lambat dalam menyajikan laporan real-time. Dibutuhkan sebuah ekosistem absensi yang mutlak anti-kecurangan, memiliki kontrol akses jaringan yang ketat, dan fondasi server yang tangguh untuk integritas data jangka panjang.
+Jujur saja, proses absensi tradisional di kantor atau sekolah itu seringkali menjadi celah.
 
-## The Solution
+Dulu, saya melihat pola yang berulang: titip absen, manipulasi lokasi (Fake GPS), hingga data yang lambat direkap. Institusi membutuhkan sistem yang tidak hanya mencatat, tapi juga *memastikan* bahwa yang melakukan absensi memang benar-benar ada di tempat dan bukan sedang memanipulasi sistem dari rumah.
 
-Sistem presensi modern ini memprioritaskan keamanan tingkat tinggi melalui 4 Lapis Validasi (Hybrid Validation). Saat pengguna memindai QR Code, sistem secara berurutan mengeksekusi pemeriksaan:
+**Solusi: Empat Lapis "Kunci" Keamanan**
+Alih-alih membuat aplikasi yang hanya "menerima data", saya merancang sistem yang melakukan **Hybrid Validation**. Setiap kali QR Code dipindai, sistem akan mengunci data melalui empat gerbang validasi dalam hitungan milidetik:
 
-1. Validasi Jadwal: Memastikan request presensi sesuai dengan slot waktu yang ditetapkan hari itu.
-2. Device ID Binding: Autentikasi stateless untuk memverifikasi bahwa pemindaian dilakukan secara eksklusif dari perangkat keras yang telah didaftarkan.
-3. Geolokasi (Geo-Fencing): Mengunci dan memvalidasi koordinat fisik pengguna dalam radius area yang diizinkan.
-4. Dynamic TOTP: QR Code berubah secara dinamis setiap 15 detik menggunakan algoritma Time-Based One-Time Password, mencegah teknik duplikasi atau intersepsi foto.
+1. **Validasi Jadwal**: Tidak ada lagi absensi "sampingan". Sistem otomatis menolak request di luar slot waktu yang ditentukan.
+2. **Device ID Binding**: Saya mematikan celah penggunaan perangkat ganda. Absensi hanya sah jika dilakukan dari perangkat yang sudah terdaftar secara unik di database.
+3. **Geo-Fencing**: Saya mengunci koordinat fisik. Jika pengguna berada di luar radius area yang diizinkan—meskipun hanya bergeser beberapa meter—sistem akan menolak proses tersebut.
+4. **Dynamic TOTP**: Ini adalah bagian favorit saya. QR Code di layar tidak pernah statis; ia berubah setiap 15 detik menggunakan algoritma *Time-Based One-Time Password*. Hasilnya? Foto QR Code yang di-screenshot dan dikirim lewat WhatsApp tidak akan pernah bisa digunakan oleh orang lain.
 
-## Infrastructure & Data Security
+**Infrastruktur "Benteng" yang Tersembunyi**
+Di balik layar, sistem ini tidak berjalan di server sewaan yang rentan. Ia berdiri tegak di atas infrastruktur *self-hosted* saya sendiri. 
 
-Ekosistem dideploy secara self-hosted menggunakan virtualisasi Proxmox VE. Logika aplikasi diisolasi di dalam Docker / LXC untuk efisiensi resource.
+Saya menggunakan **Cloudflare Tunnel** untuk menyembunyikan IP asli server saya dari internet. Ini artinya, tidak ada *inbound port* terbuka di *router* yang bisa diserang oleh bot nakal. Data pun tetap aman dengan sistem *backup* otomatis yang terisolasi, memastikan riwayat presensi tetap utuh meski terjadi kegagalan server.
 
-Lalu lintas masuk dari custom domain di-routing murni melalui Cloudflare Tunnel. Pendekatan ini menyembunyikan IP publik origin server, menutup seluruh inbound port di firewall, dan mengenkripsi trafik hingga ke level kontainer. Untuk redundansi data historis, database diintegrasikan secara terisolasi dengan mesin Nextcloud melalui cron job berkala, yang berfungsi murni sebagai storage backup terpusat.
+**Hasilnya?**
+Sistem ini kini menjadi bagian dari perjalanan Skripsi saya. Selama fase pengujian lapangan, hasilnya sangat memuaskan:
+- **Kecurangan mencapai titik nol**: Kombinasi *Geo-Fencing* dan *Dynamic QR* terbukti sangat efektif memblokir teknik manipulasi yang paling umum sekalipun.
+- **Efisiensi Real-time**: Laporan presensi yang dulunya butuh waktu berjam-jam untuk direkap, kini tersaji secara instan dan akurat.
 
-## Result
-
-Sistem ini telah berhasil di-deploy ke _production environment_ dan saat ini sedang dalam tahap pengujian lapangan (_field testing_) berskala nyata sebagai bagian dari implementasi Skripsi.
-
-Selama fase pengujian awal, arsitektur ini menunjukkan performa yang luar biasa:
-
-- **Zero Manipulation**: Kombinasi _Geo-Fencing_ dan _Dynamic TOTP_ terbukti **100% efektif** memblokir berbagai upaya kecurangan (seperti penggunaan Fake GPS dan intersepsi/duplikasi QR Code).
-- **Rock-Solid Stability**: Infrastruktur _container_ terbukti kebal terhadap manipulasi jaringan dan berjalan sangat stabil, memberikan _uptime_ maksimal tanpa lonjakan beban server yang berarti.
+Pesan saya: Teknologi seharusnya bukan hanya soal kemudahan, tapi soal memberikan rasa tenang bagi pemilik sistem bahwa data mereka benar-benar valid dan tidak dapat dimanipulasi.
