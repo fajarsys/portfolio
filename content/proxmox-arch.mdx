@@ -7,29 +7,40 @@ category: "Infrastructure"
 image: "/images/other/pve_arsitech.png"
 ---
 
-### Menghidupkan Kembali Laptop Tua Menjadi Server Homelab "Enterprise"
+## The Problem
 
-Dulu, saya hampir menyerah pada biaya VPS yang terus membengkak.
+Saya butuh server. Tapi saya tidak punya anggaran untuk menyewa VPS—apalagi beberapa sekaligus untuk proyek yang berbeda-beda. Setiap kali ingin bereksperimen dengan sesuatu yang baru (sistem absensi, *cloud storage*, portofolio web), pilihannya selalu sama: bayar lagi, bayar lagi, bayar lagi. Biaya bulanan itu kecil satu per satu, tapi kalau dijumlah? Lumayan menggerogoti kantong mahasiswa.
 
-Setiap kali ingin bereksperimen dengan proyek baru—entah itu sistem absensi, *cloud storage* pribadi, atau sekadar portofolio—pilihan selalu jatuh pada menyewa VPS. Masalahnya, biaya bulanan itu seperti kebocoran halus di dompet. Saya berpikir: *haruskah inovasi selalu mahal?*
+Lalu saya melirik laptop bekas yang berdebu di pojok meja. Masih hidup, masih bisa dipakai. Dan saya berpikir: *bagaimana kalau laptop ini saja yang jadi server-nya?*
 
-Ternyata tidak.
+## The Solution: Laptop Bekas → Data Center Mini
 
-**Ide Gila: Repurposing Laptop Bekas**
-Alih-alih membuang laptop lawas yang sudah berdebu di pojok meja, saya memutuskan untuk "menyulapnya" menjadi *server* virtualisasi berbasis **Proxmox VE**. 
+Saya menginstal **Proxmox VE** di laptop tersebut dan mengubahnya menjadi mesin virtualisasi. Dengan teknologi **LXC (Linux Containers)**, saya memecah resource laptop yang terbatas menjadi 8 container terisolasi—masing-masing punya "kamar" dan tanggung jawab sendiri:
 
-Hasilnya? Saya memiliki *data center* skala kecil di rumah. Dengan teknologi **LXC (Linux Containers)**, saya memecah tenaga laptop ini menjadi 6 "kamar" virtual yang terisolasi dengan rapi. Sekarang, server saya punya divisi khusus: satu untuk sistem absensi yang stabil, satu untuk *cloud storage* pribadi (Nextcloud), hingga lingkungan *sandboxing* untuk mengetes kode tanpa takut merusak sistem utama.
+1. **LXC 100 (Absensi)** — Production server untuk sistem presensi QR Code. Selalu aktif 24/7.
+2. **LXC 101 (Nextcloud)** — Cloud storage pribadi. Semua file penting saya tersimpan di sini, bukan di Google Drive orang lain.
+3. **LXC 103 (Absensi Staging)** — Clone dari sistem absensi, sengaja dimatikan. Hanya dihidupkan saat saya perlu mengetes fitur baru tanpa risiko merusak production.
+4. **LXC 104 (Nextcloud Staging)** — Backup cadangan untuk infrastruktur storage. Clone utuhnya juga saya simpan di laptop lokal sebagai *Disaster Recovery Plan*—karena laptop bukanlah server ideal, dan saya sadar akan itu.
+5. **LXC 111 (Portfolio)** — Container khusus untuk website yang sedang Anda baca ini.
+6. **LXC 112 (Monitoring & AI Gateway)** — Container ini menjalankan dua peran sekaligus. Pertama, **Uptime Kuma** sebagai "satpam digital" yang memantau detak jantung seluruh container lain secara real-time. Kedua, **9router**—API gateway yang mengorkestrasi beberapa model AI (Gemini, Groq, OpenRouter) menjadi satu endpoint terpadu. Saya menggabungkan keduanya di sini karena keduanya bersifat *supporting service* yang tidak boleh mengganggu container production.
+7. **LXC 120 (Testing)** — Lingkungan uji coba terisolasi untuk eksperimen teknologi baru. Kalau ada tools atau konfigurasi yang ingin saya coba tapi belum yakin dampaknya, saya lempar ke sini dulu. Rusak? Tinggal rebuild, tanpa mengganggu container lain.
+8. **LXC 130 (Dashboard)** — Menjalankan DevOps Learning Dashboard—platform belajar personal saya yang terintegrasi dengan AI evaluator. Container ini berkomunikasi dengan 9router di LXC 112 melalui jaringan internal untuk proses generate studi kasus dan evaluasi jawaban.
 
-**Keamanan: "Zero Trust" di Jaringan Rumahan**
-Banyak orang takut menjalankan server di rumah karena masalah keamanan. Saya mengatasinya dengan dua pendekatan:
-1. **Pintu Masuk Tersembunyi**: Saya menggunakan *Cloudflare Tunnel*. Jadi, meskipun aplikasi saya bisa diakses publik (seperti website portofolio ini), IP asli server saya tetap tersembunyi. Tidak ada *port* terbuka di *router* yang memancing serangan.
-2. **Kunci Rumah**: Untuk akses manajemen, saya menggunakan *Tailscale*. Saya bisa mengontrol server dari mana saja melalui jaringan VPN terenkripsi yang hanya saya yang punya kuncinya. Tidak ada orang asing yang bisa masuk ke pintu belakang.
+## Network Security: Zero Trust di Jaringan Rumahan
 
-**Sistem yang Bisa "Sembuh Sendiri"**
-Karena saya tidak bisa memantau server 24/7, saya butuh sistem yang bisa menjaga dirinya sendiri:
-- Ada **Uptime Kuma** yang bertindak sebagai "satpam digital", selalu memantau apakah server saya masih bernapas.
-- Jika ada servis yang *crash*, **Monit** akan otomatis melakukan *restart* sebelum saya sempat mengetahuinya. 
-- Jika sistem benar-benar butuh bantuan, ia akan mengirim pesan darurat langsung ke Telegram saya.
+Menjalankan server di rumah tanpa keamanan yang benar itu bunuh diri digital. Jadi saya menerapkan dua gerbang akses yang sepenuhnya terpisah:
 
-**Hasil Akhir?**
-Laptop yang tadinya hanya menjadi tumpukan sampah elektronik, kini menjadi fondasi proyek-proyek saya. Saya tidak perlu lagi bergantung pada penyedia VPS mahal, dan yang paling penting: saya belajar banyak tentang bagaimana menjaga sebuah ekosistem server tetap berjalan stabil di situasi yang terbatas.
+- **Tailscale Mesh VPN** — Untuk akses manajemen. Port SSH (22) dan Proxmox Web GUI (8006) sama sekali tidak terekspos ke internet. Saya hanya bisa mengakses server melalui jaringan VPN terenkripsi Tailscale, dari perangkat yang sudah terdaftar.
+- **Cloudflare Zero Trust** — Untuk melayani pengunjung publik. Traffic masuk dirouting melalui Cloudflare Tunnel langsung ke container production, tanpa membuka satu pun port di router ISP saya. IP asli server? Tidak ada yang tahu.
+
+## Self-Healing & Monitoring
+
+Saya tidak bisa duduk di depan laptop 24 jam memantau server. Jadi saya membuatnya bisa menjaga diri sendiri:
+
+1. **Uptime Kuma** — Berjalan di LXC 112 berdampingan dengan 9router, memantau detak jantung setiap container secara real-time. Jika ada node yang tidak merespons, saya tahu dalam hitungan detik.
+2. **Monit** — Tertanam di dalam setiap container production. Jika ada service yang crash, Monit akan otomatis melakukan restart sebelum saya sempat menyadarinya.
+3. **Telegram Alerting** — Jika Monit sudah mencoba 3 kali dan tetap gagal, barulah pesan darurat dikirim langsung ke Telegram saya. Ini eskalasi terakhir—artinya saya benar-benar harus turun tangan.
+
+## The Result
+
+Laptop yang tadinya cuma jadi penghias meja kini menopang seluruh ekosistem proyek saya. Tidak ada biaya VPS bulanan, tidak ada ketergantungan pada pihak ketiga. Yang ada hanya laptop tua, Proxmox, dan tekad untuk membuktikan bahwa inovasi tidak harus mahal.

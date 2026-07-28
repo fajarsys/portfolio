@@ -7,27 +7,30 @@ category: "Website"
 image: "/images/web/queue.png"
 ---
 
-## The Concept
+## The Problem
 
-Berawal dari permasalahan nyata menumpuknya antrean di lokasi fisik sebuah bengkel, saya merancang **Queue App**—sebuah sistem manajemen antrean terpadu (_end-to-end_). Aplikasi ini mendigitalkan pengalaman kustomer mulai dari proses pendaftaran kendaraan, pengambilan tiket antrean secara mandiri, hingga pemantauan pergerakan antrean bengkel secara _real-time_.
+Pernah mengantar motor ke bengkel dan ditanya *"Kira-kira jam berapa selesai?"*, lalu dijawab *"Nanti ya, tunggu aja"*? Saya pernah menunggu 3 jam di bengkel hanya karena tidak tahu kapan giliran saya. Waktu yang terbuang itu bisa dipakai untuk hal lain—kalau saja saya tahu estimasi waktunya sejak awal.
 
-Dengan antarmuka bergaya _Glassmorphism_ dan _2-Column Dashboard_ yang responsif, aplikasi ini tidak hanya memecahkan masalah operasional bengkel, tetapi juga memberikan pengalaman pengguna (_UX_) yang elegan layaknya aplikasi level _enterprise_.
+Dari pengalaman itu, saya bertanya: *bagaimana kalau kustomer bisa memantau antrean bengkel dari HP, seperti memantau ojek online yang sedang menuju lokasi?*
 
-- **Infrastruktur**: Menggunakan Proxmox VE dengan LXC Container untuk isolasi environment testing yang ringan dan efisien.
-- **Deployment**: Automasi terbatas pada staging internal guna menjamin stabilitas sebelum rilis.
+## The Solution: Real-Time Queue with WebSockets
 
-Keistimewaan utama aplikasi ini terletak pada kapabilitas _real-time_-nya. Saya membuang pendekatan _polling_ tradisional yang membebani _database_ dan beralih menggunakan arsitektur _event-driven_:
+Saya membangun **Queue App**—sistem manajemen antrean bengkel yang sepenuhnya *real-time*. Bukan sekadar menampilkan nomor antrean statis, tapi benar-benar hidup: setiap perubahan status langsung terlihat di layar kustomer tanpa perlu menekan tombol refresh.
 
-1. **Laravel Reverb (WebSockets)**: Menjadi tulang punggung (_backbone_) komunikasi _real-time_. Setiap kali Admin memindahkan status antrean (_Menunggu -> InProgress -> Selesai_), peladen WebSocket akan langsung menyiarkan (_broadcast_) pembaruan tersebut.
-2. **Instant UI Updates**: Di sisi klien (Kustomer), _Laravel Echo_ menangkap siaran tersebut dan seketika memperbarui _Live Board_ serta memunculkan notifikasi (_Toast UI_ + Efek Suara) tanpa perlu memuat ulang (_refresh_) peramban.
+Rahasianya ada di arsitektur *event-driven* menggunakan **Laravel Reverb (WebSockets)**. Saya sengaja membuang pendekatan *polling* tradisional yang membebani database. Sebagai gantinya:
 
-## Dynamic Scheduling Algorithm
+- Setiap kali Admin menggeser status tiket di *Kanban Dashboard* (*Menunggu → Dikerjakan → Selesai*), server WebSocket langsung menyiarkan perubahan itu.
+- Di sisi kustomer, **Laravel Echo** menangkap siaran tersebut dan memperbarui *Live Board* secara instan—lengkap dengan notifikasi *Toast UI* dan efek suara. Kustomer tahu persis kapan gilirannya tanpa bertanya ke siapa pun.
 
-Tantangan terbesar dalam sistem antrean bengkel adalah memprediksi **Estimasi Jam Dipanggil**. Untuk mengatasinya, saya menulis _Algoritma Penjadwalan Dinamis_ yang berpusat pada `QueueService`.
+## The Hard Part: Predicting Wait Time
 
-- **Smart Allocation**: Algoritma melacak seluruh tiket aktif dan memetakan jam selesai masing-masing _Bay_ (Area Servis). Sistem akan secara cerdas mencari _Bay_ mana yang paling cepat kosong untuk menempatkan tiket baru.
-- **Ripple Effect Recalculation**: Jika ada antrean yang ditunda atau memakan waktu servis lebih lama dari prediksi, algoritma akan melakukan _kaskade recalculation_—mereset dan menghitung ulang seluruh estimasi waktu tunggu untuk orang-orang di urutan belakangnya secara instan.
+Menampilkan antrean itu mudah. Yang sulit adalah **memprediksi kapan seseorang akan dipanggil**. Setiap bengkel punya beberapa *bay* (area servis) yang bekerja paralel, dan durasi servis setiap kendaraan berbeda-beda.
+
+Untuk ini, saya menulis algoritma penjadwalan dinamis di dalam `QueueService`:
+
+- **Smart Bay Allocation** — Algoritma melacak semua tiket aktif hari itu, memetakan kapan setiap *bay* akan kosong, lalu menempatkan tiket baru ke *bay* yang paling cepat tersedia.
+- **Ripple Effect Recalculation** — Ini bagian yang paling saya banggakan. Jika satu servis memakan waktu lebih lama dari prediksi, sistem tidak hanya mengupdate satu tiket—ia menghitung ulang estimasi waktu *semua* orang di belakangnya secara kaskade. Satu perubahan, seluruh timeline diperbarui.
 
 ## The Result
 
-Hasilnya adalah sebuah ekosistem _Kanban Dashboard_ untuk Admin yang intuitif, serta _Live Dashboard_ Kustomer yang transparan. Kustomer tak perlu lagi bosan menunggu secara fisik di bengkel; mereka cukup memantau layar HP di rumah dan datang tepat pada estimasi waktu panggilannya. Sistem ini membuktikan bahwa kombinasi PHP modern (Laravel) dan WebSockets sanggup menghadirkan pengalaman sistem reaktif (_Reactive System_) tingkat tinggi.
+Kustomer tidak perlu lagi duduk berjam-jam di bengkel tanpa kepastian. Mereka bisa pulang, mengerjakan hal lain, dan kembali tepat saat giliran mereka tiba. Admin mendapat *Kanban Dashboard* yang intuitif untuk mengelola alur kerja. Dan saya mendapat pembuktian bahwa PHP modern (Laravel 13) dengan WebSockets bisa menghadirkan pengalaman *reactive* yang tidak kalah dari aplikasi yang dibangun dengan framework JavaScript.

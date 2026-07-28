@@ -8,13 +8,21 @@ image: ""
 ---
 
 ## The Problem
-Tingginya volume pesan pelanggan setiap harinya membuat tim *customer service* kewalahan. Banyak pesan yang tidak terbalas dengan cepat, menyebabkan hilangnya potensi konversi dan menurunnya tingkat kepuasan pelanggan.
 
-## The Solution
-Saya merancang sebuah *workflow* otomatisasi menggunakan **n8n** yang terhubung langsung dengan WhatsApp API resmi. Bot cerdas ini mampu membaca konteks pesan masuk, mendeteksi kata kunci (*keyword*), dan memberikan balasan yang relevan secara *real-time* selama 24/7.
+Pernah mengirim pesan ke sebuah toko online dan baru dibalas tiga jam kemudian? Saya pernah melihat itu terjadi dari sisi sebaliknya—ratusan pesan WhatsApp menumpuk setiap hari, dan tim *customer service* kewalahan menjawab satu per satu. Kebanyakan isinya pertanyaan yang sama: *"Masih ready nggak?"*, *"Ongkir ke Surabaya berapa?"*, *"Cara order gimana?"*. Pertanyaan berulang yang seharusnya tidak perlu menguras waktu manusia.
 
-## Infrastructure & Architecture
-*Workflow* otomasi di-host di atas server mandiri yang telah dioptimasi dengan arsitektur **Docker**. Node.js bertindak sebagai *middleware* untuk menangani *webhook* dari n8n sebelum merespons ke WhatsApp API, memastikan tidak ada beban berlebih (*bottleneck*) ketika terjadi lonjakan ribuan pesan secara bersamaan.
+Saya pikir: kalau 80% pertanyaan itu polanya sama, kenapa tidak diotomasi?
 
-## Result
-Kecepatan respons (*Response Time*) rata-rata turun dari 45 menit menjadi kurang dari 2 detik. Beban kerja tim *customer service* berkurang drastis sehingga mereka dapat fokus pada komplain atau pertanyaan teknis yang lebih kompleks.
+## The Solution: n8n + WhatsApp API
+
+Saya membangun sebuah *workflow* otomasi menggunakan **n8n**—sebuah *automation engine* yang saya *self-host* di server Docker saya sendiri. *Workflow* ini terhubung langsung ke WhatsApp API dan bekerja 24/7 tanpa libur:
+
+- Setiap pesan masuk dibaca dan dianalisis konteksnya berdasarkan *keyword matching*.
+- Bot merespons dengan jawaban yang relevan dalam hitungan detik—informasi harga, cara pemesanan, status pengiriman, dan pertanyaan umum lainnya.
+- Jika pertanyaannya di luar cakupan bot (keluhan serius, negosiasi khusus), pesan tersebut diteruskan ke manusia.
+
+**Node.js** berperan sebagai *middleware* yang menangani *webhook* dari n8n sebelum merespons ke WhatsApp API. Ini penting untuk memastikan tidak ada *bottleneck* saat terjadi lonjakan ratusan pesan secara bersamaan.
+
+## The Result
+
+Waktu respons rata-rata turun dari **45 menit menjadi kurang dari 2 detik**. Angka ini bukan target—ini data aktual. Tim *customer service* akhirnya bisa fokus menangani kasus-kasus yang benar-benar butuh sentuhan manusia, sementara bot menangani percakapan repetitif yang dulu menghabiskan separuh jam kerja mereka.

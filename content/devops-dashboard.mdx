@@ -1,0 +1,41 @@
+---
+title: "DevOps Learning Dashboard with AI Evaluator"
+description: "Platform belajar personal yang mengkombinasikan AI-powered evaluation, automated content delivery, dan arsitektur zero-trust untuk mengukur kompetensi DevOps secara objektif."
+date: "2026-07-29"
+tech: "Laravel 13, PostgreSQL, 9router AI, Tailscale, Docker"
+category: "Website & DevOps"
+image: "/images/web/dashboard_app.png"
+---
+
+## The Problem
+
+Belajar DevOps secara mandiri punya satu kelemahan fundamental: tidak ada yang menilai. Saya bisa membaca puluhan dokumentasi tentang Nginx, Docker, atau Kubernetes, tapi bagaimana cara mengukur apakah saya benar-benar paham atau hanya sekadar menghafal perintah? Saya butuh sesuatu yang lebih dari sekadar *flashcards*—saya butuh instruktur yang bisa menguji saya dengan skenario lab nyata dan memberikan *feedback* yang jujur.
+
+## The Solution: AI as My Personal Instructor
+
+Saya membangun **DevOps Learning Dashboard**, sebuah platform belajar pribadi berbasis **Laravel 13** yang menjadikan AI sebagai penguji dan penyedia materi sekaligus. Seluruh ekosistem ini berjalan di atas infrastruktur *self-hosted* Proxmox saya, terlindungi sepenuhnya di balik jaringan privat **Tailscale** tanpa satu pun *port* yang terekspos ke internet publik.
+
+## How It Works
+
+Arsitektur dashboard ini terdiri dari tiga pilar utama:
+
+### 1. Hermes — The Content Autopilot
+Saya menamakan agen AI penyuplai materi ini **Hermes** (sang pengantar pesan). Hermes bertugas menyusun dan menyuntikkan modul-modul pembelajaran secara otomatis ke dalam dashboard melalui **dua jalur pengiriman**:
+- **Headless Browser Mode** (`?ai_mode=1`): Hermes mengakses *form* web secara langsung layaknya manusia, mengisi kolom judul dan konten *markdown*, lalu men-*submit*-nya. Cocok untuk pengiriman materi yang memerlukan interaksi dengan antarmuka web.
+- **REST API** (`POST /api/materi/{module.slug}`): Jalur *programmatic* yang lebih cepat dan efisien untuk *bulk delivery*. Hermes cukup menembakkan *payload* JSON dan materi langsung tersimpan di *database*.
+
+Pendekatan *dual-channel* ini memberikan fleksibilitas tinggi—jika satu jalur bermasalah, jalur lainnya tetap bisa digunakan sebagai *fallback*.
+
+### 2. 9router — The Smart Evaluator
+Untuk menilai jawaban saya secara objektif, dashboard terhubung ke **9router**, sebuah *API gateway* yang mengorkestrasi beberapa model AI (Gemini, Groq, OpenRouter) sebagai satu kesatuan. Ketika saya memulai tes evaluasi, 9router akan:
+- *Generate* studi kasus dinamis berdasarkan konteks modul yang sedang dipelajari.
+- Mengevaluasi jawaban saya secara detail, menghasilkan **skor numerik** beserta *breakdown* per kriteria dan rekomendasi perbaikan.
+
+Komunikasi antara Laravel dan 9router berjalan melalui **Tailscale VPN**—dari aplikasi di Proxmox langsung ke *node* 9router tanpa melewati internet publik sama sekali.
+
+### 3. Self-Hosted CI/CD
+Sama seperti proyek-proyek saya lainnya, *deployment* dashboard ini sepenuhnya otomatis. Setiap `git push` ke cabang `main` akan memicu **GitHub Actions** yang menginstruksikan *Self-Hosted Runner* di dalam Proxmox untuk menjalankan serangkaian proses: `git pull`, instalasi *dependencies*, migrasi *database*, dan *rebuild* aset frontend—semuanya dieksekusi di dalam *Docker container* tanpa intervensi manual.
+
+## The Result
+
+Hasilnya adalah sebuah ekosistem belajar mandiri yang *self-sustaining*: AI menyiapkan materi, saya mengerjakan tes di *code editor* bawaan (CodeMirror dengan *live preview*), dan AI menilai hasilnya. Tidak ada guru, tidak ada kelas—hanya saya, terminal, dan AI yang tidak pernah bosan memberikan *feedback*. Platform ini menjadi bukti bahwa keterbatasan akses pendidikan formal bukan halangan selama kita punya rasa ingin tahu dan infrastruktur yang tepat untuk mewujudkannya.
