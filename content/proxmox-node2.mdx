@@ -2,7 +2,7 @@
 title: "Proxmox Node 2: Bare Metal Revival"
 description: "Menghidupkan kembali laptop rusak tanpa layar, keyboard, dan tombol power menjadi server virtualisasi Proxmox untuk laboratorium enterprise."
 date: "2026-08-09"
-tech: "Proxmox VE, Wake-on-LAN, Proxmox Assistant"
+tech: "Proxmox VE, Ansible, Wake-on-LAN, Tailscale, Proxmox Assistant"
 category: "Infrastructure"
 image: ""
 ---
@@ -15,14 +15,25 @@ Masalahnya tetap sama: tidak ada anggaran. Yang ada hanya laptop tua milik kelua
 
 Kebanyakan orang akan membuangnya. Saya memutuskan untuk menghidupkannya kembali.
 
-## The Journey: Everything Was Broken
+## The Journey
 
-Prosesnya tidak mulus. Kendala muncul satu per satu—baterai CMOS habis, keyboard bawaan mati, RAM tidak terbaca, dan tombol power tidak fungsi. Untuk setup awal, saya meminjam keyboard dan monitor ke tetangga. Dari situ saya membersihkan pin RAM dengan penghapus, melakukan jumper manual di motherboard untuk menyalakannya, lalu menggunakan **Proxmox Assistant** untuk instalasi otomatis. Monitor pinjaman itu saya butuhkan hanya sekali—untuk memastikan Proxmox Assistant berjalan lancar dan mendapatkan IP address. Setelah IP didapat, semuanya bisa dikelola lewat SSH dan Web GUI secara *headless*.
+Kondisi laptop ini jauh dari ideal — tidak ada layar, tidak ada keyboard, dan tombol power tidak fungsi. Untuk setup awal, saya meminjam keyboard dan monitor, melakukan jumper manual di motherboard untuk menyalakannya, lalu menggunakan **Proxmox Assistant** untuk instalasi otomatis. Monitor hanya dibutuhkan sekali — setelah IP address didapat, semuanya dikelola secara *headless* lewat SSH dan Web GUI. Untuk mengatasi tombol power, saya mengonfigurasi **Wake-on-LAN** sehingga server bisa dinyalakan langsung dari HP.
 
-Hal pertama yang saya konfigurasi setelahnya adalah **Wake-on-LAN**—supaya saya tidak perlu jumper lagi setiap kali server mati. Sekarang, saya bisa menyalakan server ini langsung dari HP.
+## Infrastructure as Code: Ansible
+
+Setelah server berdiri, pertanyaan berikutnya: bagaimana cara mengelolanya tanpa harus konfigurasi manual satu per satu? Jawaban saya: **Ansible**.
+
+Saya membangun proyek `labs-iac` — sebuah *codebase* Ansible dengan struktur standar industri (roles, environments, site.yml) yang bisa membuat dan mengonfigurasi seluruh LXC container hanya dengan satu perintah. Tidak perlu login ke Proxmox Web GUI, tidak perlu klik-klik manual. Cukup jalankan playbook, dan dalam hitungan menit, container baru sudah hidup, punya hostname, punya IP, dan siap diakses via SSH.
+
+Yang menarik, saya mengakses Node 2 ini dari laptop lokal saya melalui **Tailscale** — dan Ansible terhubung ke container-container di dalamnya menggunakan **SSH ProxyJump**. Artinya, saya bisa provisioning infrastruktur dari mana saja, melewati jaringan VPN terenkripsi, tanpa satu pun port publik yang terbuka.
 
 ## Current State
 
-Server ini sekarang hidup dan bernapas. Proxmox VE terinstal dengan bersih, siap menerima container dan virtual machine. Belum ada LXC yang berjalan di dalamnya—ini memang sengaja dikosongkan sebagai kanvas bersih untuk eksperimen teknologi enterprise yang akan datang.
+Saat ini Node 2 menjalankan 4 LXC yang seluruhnya dibuat secara otomatis oleh Ansible:
 
-Dari laptop yang secara fisik sudah "mati"—tanpa layar, tanpa keyboard, tanpa tombol power—kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
+1. **CT 101 (Labs)** — Lingkungan laboratorium utama untuk praktik hands-on.
+2. **CT 111 (Labs-Web)** — Container khusus untuk eksperimen aplikasi web dan service.
+3. **CT 112 (Testing)** — Sandbox pengujian konfigurasi sebelum diterapkan ke server production (Node 1).
+4. **CT 113 (New-Tech)** — Tempat mengulik teknologi baru yang belum pernah saya sentuh sebelumnya.
+
+Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Dikelola sepenuhnya lewat kode, diakses lewat VPN, dan dihidupkan lewat HP. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
