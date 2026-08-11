@@ -2,38 +2,46 @@
 title: "Proxmox Node 2: Bare Metal Revival"
 description: "Menghidupkan kembali laptop rusak tanpa layar, keyboard, dan tombol power menjadi server virtualisasi Proxmox untuk laboratorium enterprise."
 date: "2026-08-09"
-tech: "Proxmox VE, Ansible, Wake-on-LAN, Tailscale, Proxmox Assistant"
+tech: "Proxmox VE, Ansible, Docker, GitHub Actions, Wake-on-LAN, Tailscale"
 category: "Infrastructure"
-image: ""
+image: "/images/other/labs_node2.jpg"
 ---
 
 ## The Problem
 
 Saya sudah punya satu server Proxmox yang menopang semua proyek production saya. Tapi satu server tidak cukup untuk belajar. Saya butuh tempat eksperimen yang terpisah—tempat di mana saya bisa mengacak-acak konfigurasi, mencoba teknologi baru berstandar enterprise, dan kalau rusak, tidak ada yang terganggu.
 
-Masalahnya tetap sama: tidak ada anggaran. Yang ada hanya laptop tua milik keluarga yang sudah lama ditinggalkan. Dan ketika saya bilang "tua", maksud saya benar-benar tua—Intel Core i3 Gen 2, RAM 6GB, HDD 320GB. Layarnya sudah tidak ada. Keyboard bawaannya rusak. Bahkan tombol power-nya pun tidak berfungsi. Yang tersisa hanya *motherboard* telanjang dengan RAM dan HDD yang masih menempel.
+Masalahnya tetap sama: tidak ada anggaran. Yang ada hanya laptop tua milik keluarga yang sudah lama ditinggalkan. Dan ketika saya bilang "tua", maksud saya benar-benar tua—Intel Core i3 Gen 2, RAM 6GB, HDD 320GB. Layarnya sudah tidak ada. Keyboard bawaannya rusak. Bahkan tombol power-nya pun tidak berfungsi. Yang tersisa hanya _motherboard_ telanjang dengan RAM dan HDD yang masih menempel.
 
 Kebanyakan orang akan membuangnya. Saya memutuskan untuk menghidupkannya kembali.
 
 ## The Journey
 
-Kondisi laptop ini jauh dari ideal — tidak ada layar, tidak ada keyboard, dan tombol power tidak fungsi. Untuk setup awal, saya meminjam keyboard dan monitor, melakukan jumper manual di motherboard untuk menyalakannya, lalu menggunakan **Proxmox Assistant** untuk instalasi otomatis. Monitor hanya dibutuhkan sekali — setelah IP address didapat, semuanya dikelola secara *headless* lewat SSH dan Web GUI. Untuk mengatasi tombol power, saya mengonfigurasi **Wake-on-LAN** sehingga server bisa dinyalakan langsung dari HP.
+Kondisi laptop ini jauh dari ideal — tidak ada layar, tidak ada keyboard, dan tombol power tidak fungsi. Untuk setup awal, saya meminjam keyboard dan monitor, melakukan jumper manual di motherboard untuk menyalakannya, lalu menggunakan **Proxmox Assistant** untuk instalasi otomatis. Monitor hanya dibutuhkan sekali — setelah IP address didapat, semuanya dikelola secara _headless_ lewat SSH dan Web GUI. Untuk mengatasi tombol power, saya mengonfigurasi **Wake-on-LAN** sehingga server bisa dinyalakan langsung dari HP.
 
 ## Infrastructure as Code: Ansible
 
 Setelah server berdiri, pertanyaan berikutnya: bagaimana cara mengelolanya tanpa harus konfigurasi manual satu per satu? Jawaban saya: **Ansible**.
 
-Saya membangun proyek `labs-iac` — sebuah *codebase* Ansible dengan struktur standar industri (roles, environments, site.yml) yang bisa membuat dan mengonfigurasi seluruh LXC container hanya dengan satu perintah. Tidak perlu login ke Proxmox Web GUI, tidak perlu klik-klik manual. Cukup jalankan playbook, dan dalam hitungan menit, container baru sudah hidup, punya hostname, punya IP, dan siap diakses via SSH.
+Saya membangun proyek `labs-iac` — sebuah _codebase_ Ansible dengan struktur standar industri (roles, environments, site.yml) yang bisa membuat dan mengonfigurasi seluruh LXC container hanya dengan satu perintah. Tidak perlu login ke Proxmox Web GUI, tidak perlu klik-klik manual. Cukup jalankan playbook, dan dalam hitungan menit, container baru sudah hidup, punya hostname, punya IP, dan siap diakses via SSH.
 
 Yang menarik, saya mengakses Node 2 ini dari laptop lokal saya melalui **Tailscale** — dan Ansible terhubung ke container-container di dalamnya menggunakan **SSH ProxyJump**. Artinya, saya bisa provisioning infrastruktur dari mana saja, melewati jaringan VPN terenkripsi, tanpa satu pun port publik yang terbuka.
 
+## CI/CD: GitOps for Infrastructure
+
+Langkah terakhir: menghubungkan semuanya ke GitHub. Saya memasang **Self-Hosted Runner** di dalam CT 101, sehingga setiap kali saya push perubahan playbook ke repository `labs-iac`, GitHub Actions akan otomatis menjalankan Ansible di Node 2. Tidak perlu SSH manual, tidak perlu menjalankan perintah sendiri — cukup `git push`, dan infrastruktur ter-update.
+
+Ini berarti saya menerapkan CI/CD bukan hanya untuk aplikasi, tapi juga untuk **infrastruktur itu sendiri**. Playbook Ansible menjadi *source of truth*, dan setiap perubahan tercatat di Git.
+
 ## Current State
 
-Saat ini Node 2 menjalankan 4 LXC yang seluruhnya dibuat secara otomatis oleh Ansible:
+![Ansible berhasil membuat dan mengelola LXC container di Node 2 — failed=0, clean run.](/images/other/labs_node2.png)
 
-1. **CT 101 (Labs)** — Lingkungan laboratorium utama untuk praktik hands-on.
-2. **CT 111 (Labs-Web)** — Container khusus untuk eksperimen aplikasi web dan service.
-3. **CT 112 (Testing)** — Sandbox pengujian konfigurasi sebelum diterapkan ke server production (Node 1).
-4. **CT 113 (New-Tech)** — Tempat mengulik teknologi baru yang belum pernah saya sentuh sebelumnya.
+Saat ini Node 2 menjalankan 4 LXC yang dikelola sepenuhnya melalui kode:
 
-Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Dikelola sepenuhnya lewat kode, diakses lewat VPN, dan dihidupkan lewat HP. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
+1. **CT 101 (CI-Runners)** — Self-Hosted Runner untuk GitHub Actions. Otak dari pipeline CI/CD yang mengotomasi seluruh provisioning.
+2. **CT 111 (Labs-Web)** — Container untuk eksperimen aplikasi web dan service, lengkap dengan Nginx.
+3. **CT 112 (Testing)** — Sandbox pengujian konfigurasi sebelum diterapkan ke server production (Node 1). Docker sudah aktif di dalamnya.
+4. **CT 113 (New-Tech)** — Tempat mengulik teknologi baru. Docker juga sudah berjalan di sini dengan container `myapp` sebagai bahan eksperimen.
+
+Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Dikelola sepenuhnya lewat kode, di-deploy lewat CI/CD, diakses lewat VPN, dan dihidupkan lewat HP. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
