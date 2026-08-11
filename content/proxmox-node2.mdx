@@ -4,7 +4,7 @@ description: "Menghidupkan kembali laptop rusak tanpa layar, keyboard, dan tombo
 date: "2026-08-09"
 tech: "Proxmox VE, Ansible, Docker, GitHub Actions, Wake-on-LAN, Tailscale"
 category: "Infrastructure"
-image: "/images/other/labs_node2.jpg"
+image: "/images/other/labs_node2x.jpg"
 ---
 
 ## The Problem
@@ -31,7 +31,7 @@ Yang menarik, saya mengakses Node 2 ini dari laptop lokal saya melalui **Tailsca
 
 Langkah terakhir: menghubungkan semuanya ke GitHub. Saya memasang **Self-Hosted Runner** di dalam CT 101, sehingga setiap kali saya push perubahan playbook ke repository `labs-iac`, GitHub Actions akan otomatis menjalankan Ansible di Node 2. Tidak perlu SSH manual, tidak perlu menjalankan perintah sendiri — cukup `git push`, dan infrastruktur ter-update.
 
-Ini berarti saya menerapkan CI/CD bukan hanya untuk aplikasi, tapi juga untuk **infrastruktur itu sendiri**. Playbook Ansible menjadi *source of truth*, dan setiap perubahan tercatat di Git.
+Ini berarti saya menerapkan CI/CD bukan hanya untuk aplikasi, tapi juga untuk **infrastruktur itu sendiri**. Playbook Ansible menjadi _source of truth_, dan setiap perubahan tercatat di Git.
 
 ## Current State
 
