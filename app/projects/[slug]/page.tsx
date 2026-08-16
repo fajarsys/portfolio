@@ -42,7 +42,7 @@ export default async function ProjectDetail({ params }: { params: { slug: string
               <img 
                 src={meta.image} 
                 alt={meta.title || "Project Cover Image"} 
-                className="w-full h-auto max-h-[500px] object-cover hover:scale-[1.02] transition-transform duration-700"
+                className="w-full h-auto object-contain hover:scale-[1.02] transition-transform duration-700"
               />
             </div>
           )}

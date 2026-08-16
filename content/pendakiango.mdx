@@ -2,14 +2,14 @@
 title: "PendakianGo: Portal Booking"
 description: "Platform pendaftaran pendakian gunung berbasis web dengan sistem komunitas dan e-commerce terintegrasi."
 date: "2026-01-20"
-tech: "Golang, MySQL, HTML"
+tech: "Golang, MySQL, Go Templates (SSR)"
 category: "Website"
-image: ""
+image: "/images/web/pendakian.png"
 ---
 
 ## The Problem
 
-Merencanakan pendakian gunung di Indonesia itu ribet. Informasi tersebar di mana-mana—kuota jalur di satu website, penyewaan alat di marketplace lain, dan mencari teman pendakian lewat grup Facebook atau Telegram yang isinya ribuan pesan tak terfilter. Belum lagi masalah *double-booking*: dua orang merasa sudah mendapatkan slot yang sama karena sistem pendaftaran manual tidak bisa menangani ratusan permintaan bersamaan.
+Merencanakan pendakian gunung di Indonesia itu ribet. Informasi tersebar di mana-mana—kuota jalur di satu website, penyewaan alat di marketplace lain, dan mencari teman pendakian lewat grup Facebook atau Telegram yang isinya ribuan pesan tak terfilter. Belum lagi masalah _double-booking_: dua orang merasa sudah mendapatkan slot yang sama karena sistem pendaftaran manual tidak bisa menangani ratusan permintaan bersamaan.
 
 Saya ingin menyatukan semuanya ke dalam satu tempat.
 
@@ -23,8 +23,13 @@ Saya ingin menyatukan semuanya ke dalam satu tempat.
 
 ## Why Golang?
 
-Saya sengaja memilih **Golang** untuk *backend* ini, dan alasannya spesifik: *concurrency*. Saat kuota jalur pendakian favorit dibuka (misalnya Rinjani di musim puncak), ratusan orang akan menekan tombol "Daftar" di detik yang persis sama. Golang menangani ini dengan sangat baik berkat goroutine-nya. Ditambah dengan **MySQL** yang dikonfigurasi menggunakan *transaction locking*, saya memastikan tidak ada satu pun kasus *double-booking* yang lolos.
+Saya sengaja memilih **Golang** untuk _backend_ ini, dan alasannya spesifik: _concurrency_. Saat kuota jalur pendakian favorit dibuka (misalnya Rinjani di musim puncak), ratusan orang akan menekan tombol "Daftar" di detik yang persis sama. Golang menangani ini dengan sangat baik berkat goroutine-nya. Ditambah dengan **MySQL** yang dikonfigurasi menggunakan _transaction locking_, saya memastikan tidak ada satu pun kasus _double-booking_ yang lolos.
 
 ## The Result
 
-Sistem berjalan stabil tanpa kendala saat menangani lonjakan pendaftaran massal. Tapi lebih dari itu, PendakianGo menciptakan ekosistem digital yang menghubungkan pengelola taman nasional, penyewa alat, dan pendaki dalam satu platform yang transparan. Sebuah eksperimen kecil yang mengajarkan saya banyak hal tentang bagaimana *high-concurrency systems* bekerja di dunia nyata.
+Sistem berjalan stabil tanpa kendala saat menangani lonjakan pendaftaran massal. Tapi lebih dari itu, PendakianGo menciptakan ekosistem digital yang menghubungkan pengelola taman nasional, penyewa alat, dan pendaki dalam satu platform yang transparan. Sebuah eksperimen kecil yang mengajarkan saya banyak hal tentang bagaimana _high-concurrency systems_ bekerja di dunia nyata.
+
+---
+
+> **Fun Fact: The Evolving Machine**
+> Jika Anda bertanya mengapa saya tidak melampirkan detail arsitektur penuh dari proyek ini, ceritanya cukup ironis. Laptop usang tempat saya merancang dan menulis seluruh baris kode PendakianGo ini, kini telah saya "korbankan" dan bongkar habis untuk dijadikan **[Proxmox Node 1](/projects/proxmox-arch)**—*server bare-metal* dalam infrastruktur *homelab* saya saat ini. Kodenya mungkin tertinggal di masa lalu, namun mesinnya berevolusi melayani infrastruktur masa depan saya.

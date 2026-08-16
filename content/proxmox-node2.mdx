@@ -2,7 +2,7 @@
 title: "Proxmox Node 2: Bare Metal Revival"
 description: "Menghidupkan kembali laptop rusak tanpa layar, keyboard, dan tombol power menjadi server virtualisasi Proxmox untuk laboratorium enterprise."
 date: "2026-08-09"
-tech: "Proxmox VE, Ansible, Docker, GitHub Actions, Wake-on-LAN, Tailscale"
+tech: "Proxmox VE, Terraform, Ansible, Docker, GitHub Actions, Wake-on-LAN, Tailscale"
 category: "Infrastructure"
 image: "/images/other/labs_node2.jpg"
 ---
@@ -17,31 +17,35 @@ Kebanyakan orang akan membuangnya. Saya memutuskan untuk menghidupkannya kembali
 
 ## The Journey
 
-Kondisi laptop ini jauh dari ideal — tidak ada layar, tidak ada keyboard, dan tombol power tidak fungsi. Untuk setup awal, saya meminjam keyboard dan monitor, melakukan jumper manual di motherboard untuk menyalakannya, lalu menggunakan **Proxmox Assistant** untuk instalasi otomatis. Monitor hanya dibutuhkan sekali — setelah IP address didapat, semuanya dikelola secara _headless_ lewat SSH dan Web GUI. Untuk mengatasi tombol power, saya mengonfigurasi **Wake-on-LAN** sehingga server bisa dinyalakan langsung dari HP.
+Kondisi laptop ini jauh dari ideal — tidak ada layar, tidak ada keyboard, dan tombol power tidak fungsi. Untuk setup awal, saya harus memakai keyboard eksternal dan monitor, melakukan jumper manual di motherboard untuk menyalakannya, lalu menggunakan **Proxmox Assistant** untuk instalasi otomatis. Monitor hanya dibutuhkan sekali — setelah IP address didapat, semuanya dikelola secara _headless_ lewat SSH dan Web GUI. Untuk mengatasi tombol power, saya mengonfigurasi **Wake-on-LAN** sehingga server bisa dinyalakan langsung dari HP.
 
-## Infrastructure as Code: Ansible
+## Infrastructure as Code: Terraform & Ansible
 
-Setelah server berdiri, pertanyaan berikutnya: bagaimana cara mengelolanya tanpa harus konfigurasi manual satu per satu? Jawaban saya: **Ansible**.
+Setelah server berdiri, pertanyaan berikutnya: bagaimana cara mengelolanya tanpa konfigurasi manual satu per satu? Jawaban saya adalah memisahkan tanggung jawab *provisioning* dan *configuration management*. Menurut saya ini adalah praktik terbaik dalam mengelola infrastruktur, berikut tool yang saya gunakan:
 
-Saya membangun proyek `labs-iac` — sebuah _codebase_ Ansible dengan struktur standar industri (roles, environments, site.yml) yang bisa membuat dan mengonfigurasi seluruh LXC container hanya dengan satu perintah. Tidak perlu login ke Proxmox Web GUI, tidak perlu klik-klik manual. Cukup jalankan playbook, dan dalam hitungan menit, container baru sudah hidup, punya hostname, punya IP, dan siap diakses via SSH.
+1. **Terraform**: Bertugas memutar (*provisioning*) *bare-metal resources*. Terraform yang menciptakan LXC container secara deklaratif di atas Proxmox (mengatur *hostname*, alokasi IP, CPU, dan RAM).
+2. **Ansible**: Bertindak sebagai *configuration management*. Setelah Terraform selesai membangun kerangka LXC, Ansible masuk untuk menginstal dan mengonfigurasi *service* di dalamnya—menginstal Docker, menyiapkan Nginx, dan men-*deploy* aplikasi.
 
-Yang menarik, saya mengakses Node 2 ini dari laptop lokal saya melalui **Tailscale** — dan Ansible terhubung ke container-container di dalamnya menggunakan **SSH ProxyJump**. Artinya, saya bisa provisioning infrastruktur dari mana saja, melewati jaringan VPN terenkripsi, tanpa satu pun port publik yang terbuka.
+Kombinasi dua raksasa ini memastikan seluruh infrastruktur saya terdokumentasi dalam kode (*Infrastructure as Code*) dan bisa dibangun ulang (*reproducible*) kapan saja hanya dengan beberapa ketukan *keyboard*.
 
-## CI/CD: GitOps for Infrastructure
+## CI/CD: 100% Self-Hosted GitOps
 
-Langkah terakhir: menghubungkan semuanya ke GitHub. Saya memasang **Self-Hosted Runner** di dalam CT 101, sehingga setiap kali saya push perubahan playbook ke repository `labs-iac`, GitHub Actions akan otomatis menjalankan Ansible di Node 2. Tidak perlu SSH manual, tidak perlu menjalankan perintah sendiri — cukup `git push`, dan infrastruktur ter-update.
+Langkah terakhir adalah otomatisasi *end-to-end* tanpa bergantung pada layanan eksternal. Saya memasang **Self-Hosted Runner** di dalam CT 101, menjadikan Node 2 ini sepenuhnya mandiri. Setiap kali saya menekan `git push` ke repositori `labs-iac`, GitHub Actions Runner lokal ini akan terbangun dan mengeksekusi *pipeline*:
 
-Ini berarti saya menerapkan CI/CD bukan hanya untuk aplikasi, tapi juga untuk **infrastruktur itu sendiri**. Playbook Ansible menjadi _source of truth_, dan setiap perubahan tercatat di Git.
+- Mengeksekusi *plan* **Terraform** jika ada perubahan kerangka LXC.
+- Menjalankan *playbook* **Ansible** untuk men-*deploy* pembaruan *service* (melakukan *pull* Docker *image* lewat *registry* internal, mengatur Nginx, dan me-*restart* container target).
+
+Ini berarti saya menerapkan konsep **GitOps** secara paripurna. Repositori Git adalah *source of truth* tunggal, dan seluruh proses *deployment* terjadi secara privat dan mandiri di dalam jaringan internal (`10.0.0.0/24`), tanpa membebani internet publik untuk mengirim *image*.
 
 ## Current State
 
-![Ansible berhasil membuat dan mengelola LXC container di Node 2 — failed=0, clean run.](/images/other/labs_node2x.png)
+![Terraform dan Ansible berhasil membuat dan mengelola LXC container di Node 2 — failed=0, clean run.](/images/other/workflow-labs-iac.png)
 
 Saat ini Node 2 menjalankan 4 LXC yang dikelola sepenuhnya melalui kode:
 
-1. **CT 101 (CI-Runners)** — Self-Hosted Runner untuk GitHub Actions. Otak dari pipeline CI/CD yang mengotomasi seluruh provisioning.
-2. **CT 111 (Labs-Web)** — Container untuk eksperimen aplikasi web dan service, lengkap dengan Nginx.
-3. **CT 112 (Testing)** — Sandbox pengujian konfigurasi sebelum diterapkan ke server production (Node 1). Docker sudah aktif di dalamnya.
-4. **CT 113 (New-Tech)** — Tempat mengulik teknologi baru. Docker juga sudah berjalan di sini dengan container `myapp` sebagai bahan eksperimen.
+1. **CT 101 (CI-Runners)** — Markas utama *Self-Hosted Runner* GitHub Actions dan *internal Docker Registry*. Ini adalah "otak" otomatisasi yang terhubung langsung dengan GitHub dan mengeksekusi Terraform/Ansible.
+2. **CT 111 (Labs-Web)** — Di-*provision* oleh Terraform, lalu diisi Docker dan **Nginx** oleh Ansible lewat CI/CD. Berfungsi sebagai *gateway* eksperimen aplikasi web.
+3. **CT 112 (Testing)** — Sandbox pengujian. Di-*provision* Terraform, lalu ditanamkan Docker oleh Ansible untuk memvalidasi *image* sebelum produksi.
+4. **CT 113 (New-Tech)** — *Playground* teknologi baru. Lingkungannya 100% dikelola otomatis oleh perpaduan maut Terraform dan Ansible lewat *pipeline* GitHub Actions.
 
 Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Dikelola sepenuhnya lewat kode, di-deploy lewat CI/CD, diakses lewat VPN, dan dihidupkan lewat HP. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
