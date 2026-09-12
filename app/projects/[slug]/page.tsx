@@ -1,11 +1,12 @@
 // app/projects/[slug]/page.tsx
-import { getProjectBySlug } from '@/lib/mdx';
+import { getProjectBySlug, getBlogPostsByProject } from '@/lib/mdx';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
 
 export default async function ProjectDetail({ params }: { params: { slug: string } }) {
   const { slug } = await params;
   const { content, meta } = getProjectBySlug(slug);
+  const blogPosts = getBlogPostsByProject(slug);
 
   return (
     <main className="min-h-screen bg-[#0A0A0A] text-[#ededed]">
@@ -51,11 +52,59 @@ export default async function ProjectDetail({ params }: { params: { slug: string
 
       {/* --- CONTENT SECTION --- */}
       <div className="max-w-4xl mx-auto px-6 py-16">
-        {/* 'prose' adalah class dari plugin typography untuk merapikan MDX */}
         <article className="prose prose-invert prose-blue max-w-none">
           <MDXRemote source={content} />
         </article>
       </div>
+
+      {/* --- BLOG POSTS SECTION --- */}
+      {blogPosts.length > 0 && (
+        <div className="max-w-4xl mx-auto px-6 py-16 border-t border-gray-800">
+          <div className="mb-8">
+            <span className="text-emerald-400 font-mono text-sm uppercase tracking-widest mb-2 block">
+              📝 Development Blog
+            </span>
+            <h3 className="text-2xl font-bold text-white">
+              Perjalanan Pengembangan
+            </h3>
+            <p className="text-gray-400 mt-2">
+              Cerita di balik layar, tantangan, dan solusi selama membangun proyek ini.
+            </p>
+          </div>
+          
+          <div className="space-y-4">
+            {blogPosts.map((post) => (
+              <Link
+                key={post.slug}
+                href={`/blog/${slug}/${post.slug}`}
+                className="group block p-5 rounded-xl border border-gray-800 bg-gray-900/50 hover:border-emerald-500/50 hover:bg-gray-900 transition-all duration-300"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h4 className="text-lg font-semibold text-white group-hover:text-emerald-400 transition-colors">
+                      {post.meta.title}
+                    </h4>
+                    {post.meta.description && (
+                      <p className="text-sm text-gray-400 mt-1 line-clamp-2">
+                        {post.meta.description}
+                      </p>
+                    )}
+                  </div>
+                  {post.meta.date && (
+                    <time className="text-xs text-gray-500 whitespace-nowrap mt-1">
+                      {new Date(post.meta.date).toLocaleDateString('id-ID', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </time>
+                  )}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* --- FOOTER CTA --- */}
       <div className="max-w-4xl mx-auto px-6 py-20 border-t border-gray-800 text-center">

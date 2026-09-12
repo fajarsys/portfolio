@@ -1,0 +1,79 @@
+---
+title: "Menghidupkan Laptop yang Sudah Mati: 5 Masalah, 5 Solusi"
+description: "Cerita lengkap bagaimana saya mengubah laptop usang tanpa keyboard, tanpa tombol power, dan dengan RAM yang error menjadi server Proxmox yang berjalan 24/7."
+date: "2026-08-09"
+---
+
+Laptop itu sudah 8 tahun. Layarnya retak, keyboard-nya mati total, dan tombol power-nya tidak merespons sama sekali. Kebanyakan orang akan membuangnya ke tukang loak. Tapi saya melihat sesuatu yang lain di dalam casing plastik yang sudah menguning itu — sebuah prosesor yang masih bisa menghitung, RAM yang masih bisa menyimpan, dan HDD yang masih bisa berputar. Cukup untuk menjadi server.
+
+Yang tidak saya duga: perjalanan menghidupkannya jauh lebih brutal dari yang saya bayangkan. Ini adalah cerita debugging *hardware* yang sesungguhnya.
+
+## Masalah 1: Tombol Power Tidak Berfungsi
+
+Hal pertama yang Anda lakukan saat menghadapi laptop adalah menekan tombol power. Tapi bagaimana jika tombol itu mati total? 
+
+Untuk booting pertama kali, saya harus membongkar casing laptop dan mencari dua pin *power switch* di motherboard. Lalu dengan sebuah pinset, saya **jumper kedua pin itu secara manual** — menghubungkan mereka sebentar untuk mensimulasikan tekanan tombol power. Laptop pun menyala!
+
+Tapi tentu saja saya tidak bisa melakukan ini setiap hari. Saya butuh solusi permanen. Masalahnya, laptop ini tidak mendukung fitur *Power On AC* (menyala otomatis saat kabel listrik dicolokkan) yang umum ada di server desktop. Solusinya adalah mengaktifkan **Wake-on-LAN (WoL)** di BIOS. Masalahnya? Saya tidak bisa masuk ke BIOS.
+
+## Masalah 2: Tidak Ada Keyboard
+
+Untuk mengatur Wake-on-LAN, saya butuh masuk ke BIOS. Sayangnya, keyboard bawaan laptop sudah mati — tidak ada satu pun tombol yang merespons. 
+
+Solusinya sederhana tapi butuh kerendahan hati: saya mengetuk pintu tetangga dan meminjam keyboard USB mereka. Di kampung, tidak ada toko komputer terdekat. Pinjam ke tetangga adalah satu-satunya opsi yang masuk akal saat itu. Keyboard USB terpasang, dan akhirnya saya bisa masuk ke BIOS untuk mengaktifkan WoL. Tapi ternyata, masalah baru muncul.
+
+## Masalah 3: Baterai CMOS Mati
+
+Setiap kali laptop dinyalakan ulang untuk menguji Wake-on-LAN, pengaturan BIOS kembali ke default. Jam selalu reset ke tahun 2010. Fitur WoL yang susah payah saya aktifkan hilang begitu saja.
+
+Setelah membaca beberapa referensi, penyebabnya jelas: **baterai CMOS-nya sudah mati**. Baterai kecil berbentuk koin ini bertugas menyimpan pengaturan BIOS saat laptop dimatikan. Kalau mati, BIOS kehilangan "ingatan"-nya.
+
+Saya bongkar laptop lagi, cari lokasi baterainya, lepas yang lama, dan pasang yang baru. Setelah itu, pengaturan BIOS dan fitur Wake-on-LAN akhirnya bertahan secara permanen. Kapan pun laptop ini perlu dinyalakan, saya cukup mengirim sinyal *magic packet* dari HP saya melalui jaringan lokal.
+
+## Masalah 4: RAM Error — Laptop Tidak Mau Boot
+
+Baterai CMOS diganti, BIOS stabil, WoL siap. Tapi mendadak laptop tidak mau boot sama sekali. Layar menyala sebentar lalu gelap lagi — tidak ada POST, tidak ada beep, tidak ada tanda kehidupan.
+
+Saya teringat satu trik lama yang sering dipakai teknisi *hardware*: **bersihkan pin RAM menggunakan penghapus pensil, dengan gerakan satu arah**.
+
+Setelah bertahun-tahun tidak dipakai, pin tembaga pada modul RAM bisa teroksidasi, menghalangi kontak listrik antara RAM dan slot-nya. Penghapus pensil yang lembut bisa mengikis lapisan oksida itu tanpa merusak pin-nya. Saya keluarkan RAM, gosok pin-nya pelan-pelan (satu arah agar tidak merusak pin), pasang kembali, dan...
+
+Laptop akhirnya POST. BIOS muncul. Saya bisa bernapas lega. Hardware siap.
+
+## Masalah 5: Instalasi Proxmox (Proxmox VE Assistant)
+
+Dengan laptop yang hanya *barebone* (tidak ada layar fungsional, tidak ada keyboard permanen karena harus dikembalikan ke tetangga), instalasi Proxmox secara konvensional mustahil dilakukan. Saya tidak bisa duduk di depan laptop sambil mengisi formulir instalasi.
+
+Di sinilah **Proxmox VE Assistant** sangat bersinar. Tool ini memungkinkan saya menyiapkan file konfigurasi instalasi (hostname, IP address, password root) di dalam USB *bootable* terlebih dahulu. Saat di-boot, proses instalasi berjalan **sepenuhnya otomatis** tanpa interaksi manusia (unattended installation).
+
+Monitor pinjaman hanya saya gunakan sesaat untuk memastikan *installer* berjalan dan IP address didapatkan. Setelah itu, semuanya berpindah ke SSH dan Web GUI. Laptop itu resmi menjadi server *headless*!
+
+## Bonus: ARP Cache yang Menjebak
+
+Setelah Proxmox terinstal dan LXC container pertama dibuat, saya mengira semuanya sudah selesai. Ternyata belum.
+
+Container tidak bisa mengakses internet. Ping ke gateway gagal total. Saya cek konfigurasi jaringan — IP benar, subnet benar, gateway benar. Seharusnya jalan.
+
+Saya membuka dua terminal secara bersamaan: satu di dalam container, satu di Proxmox host. Dengan melihat aliran trafik dari kedua sisi, saya bisa melacak ke mana paket pergi dan di mana mereka "menghilang". Ternyata masalahnya ada di **ARP cache** yang *stale* di sisi host — cache lama dari konfigurasi sebelumnya masih nyangkut dan mengarahkan paket ke MAC address yang sudah tidak valid.
+
+```bash
+# Melihat ARP cache yang bermasalah di node host
+arp -n
+
+# Membersihkan cache lama agar broadcast ARP ulang
+ip neigh flush all
+```
+
+Setelah ARP cache dibersihkan, paket langsung mengalir normal. Container bisa terkoneksi ke internet. Masalah yang butuh waktu berjam-jam untuk didiagnosis, ternyata solusinya hanya dua baris perintah.
+
+## Yang Saya Pelajari
+
+Proyek ini mengajarkan saya bahwa **masalah hardware dan software itu berbeda secara fundamental**. Bug di kode bisa di-debug dengan membaca log. Tapi laptop yang tidak mau menyala? Tidak ada *error message*. Tidak ada *stack trace*. Yang ada hanya keheningan — dan Anda harus mencari tahu sendiri di mana letak masalahnya.
+
+Saya juga belajar bahwa tidak semua solusi itu canggih. Kadang jawabannya adalah penghapus pensil dan meminjam barang tetangga.
+
+Yang paling penting: jangan pernah menilai sebuah perangkat dari penampilannya. Laptop ini terlihat seperti rongsokan. Tapi di dalamnya, ia masih punya cukup tenaga untuk menjadi [server virtualisasi yang menopang infrastruktur CI/CD saya](/projects/proxmox-node2).
+
+---
+
+*Tertarik dengan arsitektur server yang berjalan di atas laptop ini? Baca studi kasus lengkapnya di [Proxmox Node 2: Bare Metal Revival](/projects/proxmox-node2).*

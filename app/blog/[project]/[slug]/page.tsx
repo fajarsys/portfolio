@@ -1,0 +1,84 @@
+// app/blog/[project]/[slug]/page.tsx
+import { getBlogPostBySlug, getProjectBySlug } from '@/lib/mdx';
+import { MDXRemote } from 'next-mdx-remote/rsc';
+import Link from 'next/link';
+
+export default async function BlogPost({ params }: { params: { project: string; slug: string } }) {
+  const { project, slug } = await params;
+  const { content, meta, projectSlug } = getBlogPostBySlug(project, slug);
+
+  // Ambil judul project untuk breadcrumb
+  let projectTitle = projectSlug;
+  try {
+    const projectData = getProjectBySlug(projectSlug);
+    projectTitle = projectData.meta.title;
+  } catch {
+    projectTitle = projectSlug;
+  }
+
+  return (
+    <main className="min-h-screen bg-[#0A0A0A] text-[#ededed]">
+      {/* --- HERO SECTION --- */}
+      <div className="border-b border-gray-800 bg-black/20 py-20">
+        <div className="max-w-4xl mx-auto px-6">
+          {/* Breadcrumb Navigation */}
+          <nav className="flex items-center gap-2 text-sm mb-8 text-gray-400">
+            <Link href="/" className="text-blue-500 hover:underline">
+              Beranda
+            </Link>
+            <span>→</span>
+            <Link href={`/projects/${projectSlug}`} className="text-blue-500 hover:underline">
+              {projectTitle}
+            </Link>
+            <span>→</span>
+            <span className="text-gray-300">Blog</span>
+          </nav>
+          
+          <span className="text-emerald-400 font-mono text-sm uppercase tracking-widest mb-4 block">
+            📝 Development Blog
+          </span>
+          
+          <h1 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tighter">
+            {meta.title}
+          </h1>
+          
+          {meta.description && (
+            <p className="text-xl text-gray-400 max-w-2xl leading-relaxed mb-6">
+              {meta.description}
+            </p>
+          )}
+
+          <div className="flex items-center gap-4 text-sm text-gray-500">
+            {meta.date && (
+              <time className="flex items-center gap-2">
+                <span>📅</span>
+                {new Date(meta.date).toLocaleDateString('id-ID', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* --- CONTENT SECTION --- */}
+      <div className="max-w-4xl mx-auto px-6 py-16">
+        <article className="prose prose-invert prose-blue max-w-none">
+          <MDXRemote source={content} />
+        </article>
+      </div>
+
+      {/* --- FOOTER NAV --- */}
+      <div className="max-w-4xl mx-auto px-6 py-20 border-t border-gray-800 text-center">
+        <Link 
+          href={`/projects/${projectSlug}`}
+          className="inline-block bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-xl transition"
+        >
+          ← Kembali ke {projectTitle}
+        </Link>
+      </div>
+    </main>
+  );
+}

@@ -4,27 +4,25 @@ import matter from 'gray-matter';
 
 // Menentukan rute absolut ke folder 'content'
 const contentDirectory = path.join(process.cwd(), 'content');
+const blogDirectory = path.join(contentDirectory, 'blog');
 
 // 1. Mengambil semua daftar proyek (Untuk Halaman Home)
 export function getProjects() {
-  const fileNames = fs.readdirSync(contentDirectory);
+  const entries = fs.readdirSync(contentDirectory);
   
-  return fileNames.map((fileName) => {
-    // Menghapus ekstensi .mdx untuk menghasilkan slug URL
-    const slug = fileName.replace(/\.mdx$/, '');
-    
-    // Membaca isi file berdasarkan path
-    const fullPath = path.join(contentDirectory, fileName);
-    const fileContents = fs.readFileSync(fullPath, 'utf8');
-    
-    // Mengekstrak Frontmatter (metadata bagian atas file mdx)
-    const { data } = matter(fileContents);
+  return entries
+    .filter((entry) => entry.endsWith('.mdx'))
+    .map((fileName) => {
+      const slug = fileName.replace(/\.mdx$/, '');
+      const fullPath = path.join(contentDirectory, fileName);
+      const fileContents = fs.readFileSync(fullPath, 'utf8');
+      const { data } = matter(fileContents);
 
-    return {
-      slug,
-      meta: data, 
-    };
-  });
+      return {
+        slug,
+        meta: data, 
+      };
+    });
 }
 
 // 2. Mengambil detail spesifik satu proyek berdasarkan URL/slug (Untuk Halaman Detail)
@@ -33,13 +31,58 @@ export function getProjectBySlug(slug: string) {
   const fullPath = path.join(contentDirectory, `${realSlug}.mdx`);
   
   const fileContents = fs.readFileSync(fullPath, 'utf8');
-  
-  // Mengekstrak Frontmatter (data) dan isi tulisan (content)
   const { data, content } = matter(fileContents);
 
   return { 
     slug: realSlug, 
     meta: data, 
     content 
+  };
+}
+
+// 3. Mengambil semua blog posts yang terkait dengan satu project
+export function getBlogPostsByProject(projectSlug: string) {
+  const projectBlogDir = path.join(blogDirectory, projectSlug);
+  
+  if (!fs.existsSync(projectBlogDir)) {
+    return [];
+  }
+
+  const fileNames = fs.readdirSync(projectBlogDir)
+    .filter((file) => file.endsWith('.mdx'));
+
+  return fileNames
+    .map((fileName) => {
+      const slug = fileName.replace(/\.mdx$/, '');
+      const fullPath = path.join(projectBlogDir, fileName);
+      const fileContents = fs.readFileSync(fullPath, 'utf8');
+      const { data } = matter(fileContents);
+
+      return {
+        slug,
+        projectSlug,
+        meta: data,
+      };
+    })
+    .sort((a, b) => {
+      const dateA = new Date(a.meta.date || 0).getTime();
+      const dateB = new Date(b.meta.date || 0).getTime();
+      return dateB - dateA;
+    });
+}
+
+// 4. Mengambil detail spesifik satu blog post berdasarkan project slug dan blog slug
+export function getBlogPostBySlug(projectSlug: string, blogSlug: string) {
+  const realSlug = blogSlug.replace(/\.mdx$/, '');
+  const fullPath = path.join(blogDirectory, projectSlug, `${realSlug}.mdx`);
+
+  const fileContents = fs.readFileSync(fullPath, 'utf8');
+  const { data, content } = matter(fileContents);
+
+  return {
+    slug: realSlug,
+    projectSlug,
+    meta: data,
+    content,
   };
 }
