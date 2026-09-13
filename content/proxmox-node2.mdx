@@ -19,27 +19,13 @@ Kebanyakan orang akan membuangnya. Saya memutuskan untuk menghidupkannya kembali
 
 Kondisi laptop ini jauh dari ideal — tidak ada layar, tidak ada keyboard, dan tombol power tidak fungsi. Untuk setup awal, saya harus memakai keyboard eksternal dan monitor, melakukan jumper manual di motherboard untuk menyalakannya, lalu menggunakan **Proxmox Assistant** untuk instalasi otomatis. Monitor hanya dibutuhkan sekali — setelah IP address didapat, semuanya dikelola secara _headless_ lewat SSH dan Web GUI. Untuk mengatasi tombol power, saya mengonfigurasi **Wake-on-LAN** sehingga server bisa dinyalakan langsung dari HP.
 
-## Infrastructure as Code: Terraform & Ansible
+## Network & Management
 
-Setelah server berdiri, pertanyaan berikutnya: bagaimana cara mengelolanya tanpa konfigurasi manual satu per satu? Jawaban saya adalah memisahkan tanggung jawab *provisioning* dan *configuration management*. Menurut saya ini adalah praktik terbaik dalam mengelola infrastruktur, berikut tool yang saya gunakan:
+Setelah instalasi Proxmox selesai, server berjalan murni secara *headless* (tanpa monitor). Untuk mengelolanya dari jarak jauh dengan aman, saya memasang **Tailscale**. Ini memungkinkan saya untuk melakukan SSH dan mengakses Web GUI Proxmox dari mana saja, meskipun server ini tidak memiliki IP Publik.
 
-1. **Terraform**: Bertugas memutar (*provisioning*) *bare-metal resources*. Terraform yang menciptakan LXC container secara deklaratif di atas Proxmox (mengatur *hostname*, alokasi IP, CPU, dan RAM).
-2. **Ansible**: Bertindak sebagai *configuration management*. Setelah Terraform selesai membangun kerangka LXC, Ansible masuk untuk menginstal dan mengonfigurasi *service* di dalamnya—menginstal Docker, menyiapkan Nginx, dan men-*deploy* aplikasi.
+## The Topology
 
-Kombinasi dua raksasa ini memastikan seluruh infrastruktur saya terdokumentasi dalam kode (*Infrastructure as Code*) dan bisa dibangun ulang (*reproducible*) kapan saja hanya dengan beberapa ketukan *keyboard*.
-
-## CI/CD: 100% Self-Hosted GitOps
-
-Langkah terakhir adalah otomatisasi *end-to-end* tanpa bergantung pada layanan eksternal. Saya memasang **Self-Hosted Runner** di dalam CT 101, menjadikan Node 2 ini sepenuhnya mandiri. Setiap kali saya menekan `git push` ke repositori `labs-iac`, GitHub Actions Runner lokal ini akan terbangun dan mengeksekusi *pipeline*:
-
-- Mengeksekusi *plan* **Terraform** jika ada perubahan kerangka LXC.
-- Menjalankan *playbook* **Ansible** untuk men-*deploy* pembaruan *service* (melakukan *pull* Docker *image* lewat *registry* internal, mengatur Nginx, dan me-*restart* container target).
-
-Ini berarti saya menerapkan konsep **GitOps** secara paripurna. Repositori Git adalah *source of truth* tunggal, dan seluruh proses *deployment* terjadi secara privat dan mandiri di dalam jaringan internal (`10.0.0.0/24`), tanpa membebani internet publik untuk mengirim *image*.
-
-## Current State
-
-![Terraform dan Ansible berhasil membuat dan mengelola LXC container di Node 2 — failed=0, clean run.](/images/other/workflow-labs-iac.png)
+Berbeda dengan Node 1 yang dikonfigurasi manual untuk *production*, Node 2 dirancang sejak awal sebagai *sandbox* otomatis yang 100% dikendalikan oleh kode.
 
 Saat ini Node 2 menjalankan infrastruktur campuran (LXC & VM) yang dikelola sepenuhnya melalui kode:
 

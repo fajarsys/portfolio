@@ -4,7 +4,7 @@ description: "Membangun arsitektur enterprise-grade untuk mencapai Zero-Configur
 date: "2026-09-07"
 tech: "Packer, Terraform, Ansible, GitHub Actions, Proxmox"
 category: "DevOps & Infrastructure"
-image: "/images/other/immutable.drawio.png"
+image: "/images/other/workflow_labs-iac.drawio.png"
 ---
 
 ## The Problem: Configuration Drift
@@ -15,9 +15,9 @@ Semakin lama sebuah _server/container_ hidup dan terus-menerus di-_update_ (_mut
 
 ## The Solution: Immutable Infrastructure
 
-Di dunia _enterprise_, masalah ini diselesaikan dengan **Immutable Infrastructure**. Prinsipnya brutal namun elegan: **Jangan pernah meng-update server yang sedang berjalan. Jika ada kode baru, hancurkan server lama, dan buat server baru dari nol.**
+Di skala *enterprise*, masalah pergeseran konfigurasi ini diatasi dengan konsep **Immutable Infrastructure**. Filosofinya radikal namun elegan: **Jangan pernah menambal (*patch*) server yang sedang berjalan. Jika ada pembaruan kode, hancurkan server lama tanpa sisa, lalu ciptakan server baru dari nol.**
 
-Saya menerapkan arsitektur ini di **[Proxmox Node 2](/projects/proxmox-node2)** saya—sebuah laptop mati yang saya fungsikan sebagai hypervisor. Di sana, saya mengorkestrasi tiga alat berat sekaligus: **Packer, Terraform, dan Ansible**, yang semuanya dikendalikan secara otomatis oleh **GitHub Actions**.
+Saya mengimplementasikan arsitektur kelas berat ini di atas **[Proxmox Node 2](/projects/proxmox-node2)**—sebuah laptop usang yang saya fungsikan sebagai *hypervisor*. Di atas perangkat sederhana inilah, saya mengorkestrasi tiga teknologi raksasa sekaligus: **Packer, Terraform, dan Ansible**. Semuanya berjalan sinkron di bawah satu komando otomatisasi: **GitHub Actions**.
 
 ## The Pipeline: How It Works
 
