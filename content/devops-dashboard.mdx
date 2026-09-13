@@ -4,38 +4,35 @@ description: "Platform belajar personal yang mengkombinasikan AI-powered evaluat
 date: "2026-07-29"
 tech: "Laravel 13, PostgreSQL, 9router AI, Tailscale, Docker"
 category: "Website & DevOps"
-image: "/images/web/dashboard_app.png"
 ---
 
-## The Problem
+**DevOps Learning Dashboard** adalah sebuah platform evaluasi mandiri berbasis Laravel 13 yang menggunakan dua agen AI secara terpisah: satu sebagai "Guru" yang menyuplai materi pembelajaran (_Hermes_), dan satu lagi sebagai "Penguji" yang menilai kompetensi saya (_9router_). Semuanya berjalan secara tertutup (zero-trust) di atas jaringan Tailscale VPN.
 
-Belajar DevOps secara mandiri punya satu kelemahan fundamental: tidak ada yang menilai. Saya bisa membaca puluhan dokumentasi tentang Nginx, Docker, atau Kubernetes, tapi bagaimana cara mengukur apakah saya benar-benar paham atau hanya sekadar menghafal perintah? Saya butuh sesuatu yang lebih dari sekadar *flashcards*—saya butuh instruktur yang bisa menguji saya dengan skenario lab nyata dan memberikan *feedback* yang jujur.
+## 1. The Problem
 
-## The Solution: AI as My Personal Instructor
+Belajar DevOps secara mandiri punya satu kelemahan fundamental: **tidak ada yang menilai**.
 
-Saya membangun **DevOps Learning Dashboard**, sebuah platform belajar pribadi berbasis **Laravel 13** yang menjadikan AI sebagai penguji dan penyedia materi sekaligus. Seluruh ekosistem ini berjalan di atas infrastruktur *self-hosted* Proxmox saya, terlindungi sepenuhnya di balik jaringan privat **Tailscale** tanpa satu pun *port* yang terekspos ke internet publik.
+Saya bisa membaca puluhan dokumentasi tentang Nginx, Docker, atau Kubernetes, tapi bagaimana cara mengukur apakah saya benar-benar paham atau hanya sekadar menghafal perintah? Saya butuh sesuatu yang lebih dari sekadar _flashcards_—saya butuh instruktur yang bisa menguji saya dengan skenario lab nyata dan memberikan _feedback_ yang jujur.
 
-## How It Works
+## 2. Arsitektur Sistem (The Solution)
 
-Arsitektur dashboard ini terdiri dari tiga pilar utama:
+Untuk memecahkan masalah itu, saya membangun ekosistem di mana AI mengambil alih peran sebagai pengajar dan penguji.
 
-### 1. Hermes — The Content Autopilot
-Saya menamakan agen AI penyuplai materi ini **Hermes** (sang pengantar pesan). Hermes bertugas menyusun dan menyuntikkan modul-modul pembelajaran secara otomatis ke dalam dashboard melalui **dua jalur pengiriman**:
-- **Headless Browser Mode** (`?ai_mode=1`): Hermes mengakses *form* web secara langsung layaknya manusia, mengisi kolom judul dan konten *markdown*, lalu men-*submit*-nya. Cocok untuk pengiriman materi yang memerlukan interaksi dengan antarmuka web.
-- **REST API** (`POST /api/materi/{module.slug}`): Jalur *programmatic* yang lebih cepat dan efisien untuk *bulk delivery*. Hermes cukup menembakkan *payload* JSON dan materi langsung tersimpan di *database*.
+![Workflow Arsitektur DevOps Dashboard](/images/web/workflow_dashboard.drawio.png)
+Arsitektur ini terdiri dari dua pilar AI utama:
 
-Pendekatan *dual-channel* ini memberikan fleksibilitas tinggi—jika satu jalur bermasalah, jalur lainnya tetap bisa digunakan sebagai *fallback*.
+1. **Hermes (The Content Autopilot)**: Bertugas menyusun dan menyuntikkan modul-modul pembelajaran secara otomatis ke dalam dashboard. Pengiriman dilakukan melalui dua jalur (_fallback_): **REST API** untuk pengiriman masal, atau **Headless Browser Mode** (`?ai_mode=1`) yang men-submit _form_ web layaknya manusia.
+2. **9router (The Smart Evaluator)**: Bertindak sebagai _API gateway_ yang mengorkestrasi beberapa model AI (Gemini, Groq, OpenRouter). Saat saya mengirim jawaban tes, 9router mengevaluasinya secara detail, menghasilkan **skor numerik** beserta _breakdown_ per kriteria.
 
-### 2. 9router — The Smart Evaluator
-Untuk menilai jawaban saya secara objektif, dashboard terhubung ke **9router**, sebuah *API gateway* yang mengorkestrasi beberapa model AI (Gemini, Groq, OpenRouter) sebagai satu kesatuan. Ketika saya memulai tes evaluasi, 9router akan:
-- *Generate* studi kasus dinamis berdasarkan konteks modul yang sedang dipelajari.
-- Mengevaluasi jawaban saya secara detail, menghasilkan **skor numerik** beserta *breakdown* per kriteria dan rekomendasi perbaikan.
+## 3. Tech Stack & Justifikasi
 
-Komunikasi antara Laravel dan 9router berjalan melalui **Tailscale VPN**—dari aplikasi di Proxmox langsung ke *node* 9router tanpa melewati internet publik sama sekali.
+- **Laravel 13**: Dipilih karena arsitektur _monolith_-nya yang matang memungkinkan saya membangun backend (API untuk Hermes) dan frontend (Dashboard) secara cepat tanpa _overhead_ yang berlebihan.
+- **9router AI**: Memungkinkan saya beralih dari Gemini ke model AI lain kapan pun dengan _zero-code change_, mencegah ketergantungan pada satu vendor (Vendor Lock-in).
+- **Tailscale**: Menghubungkan Laravel (di Proxmox) dengan node 9router secara _peer-to-peer_. Ini memastikan keamanan _Zero-Trust_ — saya tidak perlu membuka _port_ publik apapun di router rumah saya.
+- **Docker & CI/CD**: Sama seperti proyek lainnya, _deployment_ sepenuhnya otomatis. Setiap `git push` memicu Self-Hosted Runner di Proxmox untuk melakukan instalasi dan _rebuild_ di dalam Docker container.
 
-### 3. Self-Hosted CI/CD
-Sama seperti proyek-proyek saya lainnya, *deployment* dashboard ini sepenuhnya otomatis. Setiap `git push` ke cabang `main` akan memicu **GitHub Actions** yang menginstruksikan *Self-Hosted Runner* di dalam Proxmox untuk menjalankan serangkaian proses: `git pull`, instalasi *dependencies*, migrasi *database*, dan *rebuild* aset frontend—semuanya dieksekusi di dalam *Docker container* tanpa intervensi manual.
+## 4. Key Features & Hasil Akhir
 
-## The Result
+Hasilnya adalah sebuah ekosistem belajar mandiri yang _self-sustaining_. Tidak ada kelas dan jadwal kuliah—hanya saya, terminal, _code editor_ bawaan (CodeMirror dengan _live preview_), dan AI yang siap memberikan skor objektif kapan pun.
 
-Hasilnya adalah sebuah ekosistem belajar mandiri yang *self-sustaining*: AI menyiapkan materi, saya mengerjakan tes di *code editor* bawaan (CodeMirror dengan *live preview*), dan AI menilai hasilnya. Tidak ada guru, tidak ada kelas—hanya saya, terminal, dan AI yang tidak pernah bosan memberikan *feedback*. Platform ini menjadi bukti bahwa keterbatasan akses pendidikan formal bukan halangan selama kita punya rasa ingin tahu dan infrastruktur yang tepat untuk mewujudkannya.
+Platform ini tidak hanya membuktikan bahwa saya bisa membangun aplikasi berbasis Laravel, tetapi juga membuktikan kemampuan saya merancang **arsitektur terintegrasi** yang menggabungkan _Software Engineering_, _Artificial Intelligence_, dan _Secure Networking (Tailscale)_ di dalam satu ekosistem _homelab_.

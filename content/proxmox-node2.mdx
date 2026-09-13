@@ -41,11 +41,14 @@ Ini berarti saya menerapkan konsep **GitOps** secara paripurna. Repositori Git a
 
 ![Terraform dan Ansible berhasil membuat dan mengelola LXC container di Node 2 — failed=0, clean run.](/images/other/workflow-labs-iac.png)
 
-Saat ini Node 2 menjalankan 4 LXC yang dikelola sepenuhnya melalui kode:
+Saat ini Node 2 menjalankan infrastruktur campuran (LXC & VM) yang dikelola sepenuhnya melalui kode:
 
-1. **CT 101 (CI-Runners)** — Markas utama *Self-Hosted Runner* GitHub Actions dan *internal Docker Registry*. Ini adalah "otak" otomatisasi yang terhubung langsung dengan GitHub dan mengeksekusi Terraform/Ansible.
-2. **CT 111 (Labs-Web)** — Di-*provision* oleh Terraform, lalu diisi Docker dan **Nginx** oleh Ansible lewat CI/CD. Berfungsi sebagai *gateway* eksperimen aplikasi web.
-3. **CT 112 (Testing)** — Sandbox pengujian. Di-*provision* Terraform, lalu ditanamkan Docker oleh Ansible untuk memvalidasi *image* sebelum produksi.
-4. **CT 113 (New-Tech)** — *Playground* teknologi baru. Lingkungannya 100% dikelola otomatis oleh perpaduan maut Terraform dan Ansible lewat *pipeline* GitHub Actions.
+1. **CT 101 (CI-Runners)** — Markas utama *Self-Hosted Runner* untuk repositori `labs-iac`. Ini adalah "otak" otomatisasi yang mengeksekusi *pipeline* Terraform dan Ansible secara mandiri.
+2. **CT 110 (Gateway)** — Berfungsi sebagai *reverse proxy* dan pengatur trafik keluar-masuk (ingress) untuk seluruh eksperimen di Node 2.
+3. **VM 120 (Immutable App)** — *Virtual Machine* khusus yang menjalankan aplikasi secara *immutable* (tidak dapat diubah setelah di-deploy), memastikan konsistensi dan reliabilitas tingkat tinggi.
+4. **CT 114 (Database Server)** — Container terpisah yang didedikasikan murni untuk *database* (MySQL/PostgreSQL), mengamankan persistensi data dari *layer* aplikasi.
 
 Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Dikelola sepenuhnya lewat kode, di-deploy lewat CI/CD, diakses lewat VPN, dan dihidupkan lewat HP. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
+
+> [!NOTE]
+> Server **Node 2** ini menjadi fondasi *hardware* untuk eksperimen CI/CD dan GitOps saya. Penasaran bagaimana saya membangun arsitektur *Immutable Infrastructure* (Packer, Terraform, Ansible) di atas rongsokan ini? **[Baca selengkapnya di proyek Labs IaC: Immutable Infrastructure](/projects/immutable-infrastructure)**.

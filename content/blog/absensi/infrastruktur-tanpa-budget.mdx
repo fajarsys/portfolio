@@ -1,0 +1,57 @@
+---
+title: "Dari Kertas HVS ke Server Proxmox: Membangun Infrastruktur Skripsi dengan Zero Budget"
+description: "Cerita di balik layar bagaimana saya memecahkan masalah absensi manual dan mengakali ketiadaan anggaran cloud menggunakan hardware usang dan Nextcloud."
+date: "2026-09-13"
+---
+
+Bagi sebagian orang, skripsi mungkin hanya sekadar tumpukan kertas laporan penentu kelulusan. Tapi bagi saya, ini adalah pembuktian. Proyek Sistem Absensi ini adalah website *production* pertama saya yang benar-benar mengudara di server saya sendiri.
+
+## Masalah Klasik: Tanda Tangan Kertas
+
+Saat saya melakukan observasi di lokasi penelitian, masalahnya sangat klasik tapi fatal: **karyawan masih melakukan absensi manual dengan tanda tangan fisik di kertas HVS**. 
+
+Praktik ini menimbulkan dua masalah besar:
+1. **Tidak ada validasi yang mengikat.** Siapapun bisa mencoretkan pulpen untuk memalsukan kehadiran temannya.
+2. **Rekapitulasi manual.** Laporan kehadiran adalah acuan utama untuk penggajian bulanan. Karena datanya dari kertas, staf HRD harus merekap ulang semuanya ke Excel. Proses ini sangat memakan waktu dan persentase *human-error* (salah input data) sangat tinggi.
+
+Sebagai solusi perangkat lunak (*software*), saya membangun sistem absensi dengan **3 Pilar Validasi Utama** (Dynamic TOTP, Haversine Geolocation, dan Device Lock ID) untuk mematikan celah kecurangan. Selain itu, saya menambahkan fitur otomatisasi di mana sistem akan langsung men-*generate* rekap kehadiran dalam format PDF siap cetak untuk keperluan penggajian.
+
+Namun, mimpi indah *software* ini menabrak realita keras di lapangan.
+
+## Benturan Realita: Tidak Ada Anggaran Cloud
+
+Objek penelitian saya adalah instansi yang belum menganggarkan dana sama sekali untuk berlangganan layanan Cloud berbayar (VPS/AWS/GCP). 
+
+Bagaimana caranya mendeploy sistem yang canggih jika servernya saja tidak ada?
+
+Saya tidak mau menyerah dan kembali ke aplikasi berbasis *localhost*. Saya akhirnya menemukan sebuah laptop inventaris instansi yang sudah usang, berdebu, dan tidak terpakai. Ketimbang dibiarkan menjadi rongsokan, laptop tersebut saya instal **Proxmox VE** dan saya paksa pensiun dari dunia *desktop* untuk bereinkarnasi menjadi server *Bare Metal*.
+
+Ini masuk akal secara finansial (karena gratis), tapi secara teknis? Menitipkan data absensi penggajian karyawan di atas *hardware* berusia 8 tahun adalah mimpi buruk. Bagaimana kalau besok *motherboard*-nya mati? Bagaimana kalau *hardisk*-nya *corrupt*?
+
+## Arsitektur Anti-Badai (Disaster Recovery)
+
+Karena saya sadar betul bahwa *hardware* yang saya gunakan sangat rentan, saya harus membangun mekanisme mitigasi bencana (*Disaster Recovery*) tingkat tinggi. 
+
+Saya merancang alur *backup* berlapis menggunakan **Nextcloud**:
+
+1. **Database Dump Harian**
+   Saya membuat *cronjob* di dalam server yang berjalan otomatis setiap jam 03:00 pagi. Skrip ini akan melakukan *dump* seluruh database MySQL ke dalam sebuah file `.sql`.
+
+2. **Sinkronisasi Nextcloud**
+   File `.sql` tersebut kemudian langsung disinkronisasi oleh Nextcloud ke laptop lokal saya yang saya gunakan sehari-hari. Artinya, kalaupun server terbakar, data absensi maksimal hanya hilang untuk hari itu saja.
+
+3. **Golden Image**
+   Selain database, saya juga membuat *cloning* dari LXC Container server absensi tersebut (saya menyebutnya *Golden Image*) dan menyimpannya dengan aman di laptop lokal.
+
+```bash
+# Contoh cronjob sederhana yang menyelamatkan hidup saya
+0 3 * * * root /usr/bin/mysqldump -u root -p'PASSWORD' absensi_db > /mnt/nextcloud_sync/backup_$(date +\%F).sql
+```
+
+## Skenario Terburuk
+
+Berkat arsitektur mitigasi ini, saya bisa tidur nyenyak. Jika sewaktu-waktu server usang itu akhirnya benar-benar hancur lebur berkeping-keping, saya tidak perlu panik. 
+
+Skenario *recovery*-nya sangat sederhana: Saya tinggal menginstal Proxmox di laptop/komputer lain, menyuntikkan *Golden Image* yang saya simpan di laptop, dan me-restore file `.sql` terakhir dari Nextcloud. Dalam hitungan menit, sistem absensi akan kembali *online* seolah tidak pernah terjadi apa-apa.
+
+Keterbatasan biaya (*Zero Budget*) ternyata bukan penghalang. Ia justru memaksa saya untuk berpikir lebih keras layaknya seorang *DevOps Engineer* sejati.

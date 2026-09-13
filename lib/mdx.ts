@@ -16,11 +16,19 @@ export function getProjects() {
       const slug = fileName.replace(/\.mdx$/, '');
       const fullPath = path.join(contentDirectory, fileName);
       const fileContents = fs.readFileSync(fullPath, 'utf8');
-      const { data } = matter(fileContents);
+      const { data, content } = matter(fileContents);
+
+      let image = data.image;
+      if (!image) {
+        const imageMatch = content.match(/!\[.*?\]\((.*?)\)/);
+        if (imageMatch && imageMatch[1]) {
+          image = imageMatch[1];
+        }
+      }
 
       return {
         slug,
-        meta: data, 
+        meta: { ...data, image }, 
       };
     });
 }

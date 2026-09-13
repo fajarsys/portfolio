@@ -17,20 +17,20 @@ Semakin lama sebuah _server/container_ hidup dan terus-menerus di-_update_ (_mut
 
 Di dunia _enterprise_, masalah ini diselesaikan dengan **Immutable Infrastructure**. Prinsipnya brutal namun elegan: **Jangan pernah meng-update server yang sedang berjalan. Jika ada kode baru, hancurkan server lama, dan buat server baru dari nol.**
 
-Saya menerapkan arsitektur ini di Proxmox Node 2 saya dengan mengorkestrasi tiga alat berat sekaligus: **Packer, Terraform, dan Ansible**, yang semuanya dikendalikan secara otomatis oleh **GitHub Actions**.
+Saya menerapkan arsitektur ini di **[Proxmox Node 2](/projects/proxmox-node2)** saya—sebuah laptop mati yang saya fungsikan sebagai hypervisor. Di sana, saya mengorkestrasi tiga alat berat sekaligus: **Packer, Terraform, dan Ansible**, yang semuanya dikendalikan secara otomatis oleh **GitHub Actions**.
 
 ## The Pipeline: How It Works
 
 Arsitektur ini melibatkan dua repositori terpisah (App Repo & Infrastructure Repo) yang saling berkomunikasi melalui _Repository Dispatch_:
 
 1. **Packer (The Template Builder)** — Packer bekerja di latar belakang (hanya dijalankan sesekali) untuk membangun _VM Template_ dasar (Ubuntu + Docker). Image ini sudah "matang" dan siap di-_clone_ kapan saja.
-2. **GitHub Actions (App Repo)** — Saat ada kode baru yang di-_push_, CI/CD melakukan _build_ Docker Image dan mengirimkannya ke _Local Docker Registry_ (berjalan di dalam LXC Runner saya). Setelah sukses, ia menembakkan _trigger_ ke repo infrastruktur.
+2. **GitHub Actions (App Repo)** — Saat ada kode baru yang di-_push_, CI/CD melakukan _build_ Docker Image dan mengirimkannya ke _Local Docker Registry_ (berjalan di dalam **CT 101 CI-Runners**). Setelah sukses, ia menembakkan _trigger_ ke repo infrastruktur.
 3. **Terraform (The Provisioner)** — Menerima _trigger_, Terraform langsung melakukan _clone_ dari Packer Template untuk menciptakan Virtual Machine (VM) baru di Proxmox dalam hitungan detik.
-4. **Ansible (The Configurator)** — Ansible masuk ke VM baru, menarik (_pull_) Docker Image dari registry lokal, dan menjalankannya. Tidak berhenti di situ, Ansible juga mengorkestrasi komponen statis lainnya: ia meng-update rute _Nginx Reverse Proxy_ (di LXC Gateway) agar trafik mengarah ke VM baru, serta memastikan konfigurasi dan sinkronisasi di **LXC Database** (MariaDB) tetap terjaga.
+4. **Ansible (The Configurator)** — Ansible masuk ke VM baru, menarik (_pull_) Docker Image dari registry lokal, dan menjalankannya. Tidak berhenti di situ, Ansible juga mengorkestrasi komponen statis lainnya: ia meng-update rute _Nginx Reverse Proxy_ (di **CT 110 Gateway**) agar trafik mengarah ke **VM 120 (Immutable App)** yang baru terdeploy, serta memastikan konfigurasi dan sinkronisasi di **CT 114 (Database Server)** tetap terjaga.
 5. **Terraform (The Destroyer)** — Setelah VM baru dipastikan berjalan dan menerima trafik, Terraform mengeksekusi perintah terakhirnya: **menghancurkan VM lama tanpa sisa**.
 
 ## Live Proof of Concept (PoC)
 
 Untuk membuktikan bahwa _pipeline_ raksasa ini benar-benar berfungsi di dunia nyata, saya menggunakan **Queue App** (Sistem Antrean Real-Time saya) sebagai _testbed_.
 
-Meskipun Queue App saat ini bertindak murni sebagai _Proof of Concept_, ia berjalan di atas VM dinamis ini, sementara datanya tersimpan aman di LXC Database yang terpisah secara fisik. Anda bisa membukanya, dan jika saya menekan tombol _deploy_ sekarang, server yang sedang melayani Anda akan dihancurkan dan digantikan dengan mesin yang sepenuhnya baru dalam waktu kurang dari dua menit, tanpa Anda sadari.
+Meskipun Queue App saat ini bertindak murni sebagai _Proof of Concept_, ia berjalan di atas **VM 120** dinamis ini, sementara datanya tersimpan aman di **CT 114** (Database) yang terpisah secara fisik. Anda bisa membukanya, dan jika saya menekan tombol _deploy_ sekarang, server yang sedang melayani Anda akan dihancurkan dan digantikan dengan mesin yang sepenuhnya baru dalam waktu kurang dari dua menit, tanpa Anda sadari.

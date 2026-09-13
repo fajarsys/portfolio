@@ -1,6 +1,6 @@
 ---
 title: "High-Efficiency Proxmox Homelab"
-description: "Menyulap laptop bekas menjadi server virtualisasi Proxmox VE yang menopang 6 arsitektur LXC terisolasi untuk lingkungan production dan staging."
+description: "Menyulap laptop bekas menjadi server virtualisasi Proxmox VE yang menopang 4 arsitektur LXC terisolasi untuk lingkungan production dan staging."
 date: "2026-06-27"
 tech: "Proxmox VE, LXC, Docker, Nextcloud, Uptime Kuma"
 category: "Infrastructure"
@@ -9,22 +9,18 @@ image: "/images/other/pve_arsitech.png"
 
 ## The Problem
 
-Saya butuh server. Tapi saya tidak punya anggaran untuk menyewa VPS—apalagi beberapa sekaligus untuk proyek yang berbeda-beda. Setiap kali ingin bereksperimen dengan sesuatu yang baru (sistem absensi, *cloud storage*, portofolio web), pilihannya selalu sama: bayar lagi, bayar lagi, bayar lagi. Biaya bulanan itu kecil satu per satu, tapi kalau dijumlah? Lumayan menggerogoti kantong mahasiswa.
+Saya butuh server. Tapi saya tidak punya anggaran untuk menyewa VPS—apalagi beberapa sekaligus untuk proyek yang berbeda-beda. Setiap kali ingin bereksperimen dengan sesuatu yang baru (_cloud storage_, portofolio web), pilihannya selalu sama: bayar lagi, bayar lagi, bayar lagi. Biaya bulanan itu kecil satu per satu, tapi kalau dijumlah? Lumayan menggerogoti kantong mahasiswa.
 
-Lalu saya melirik laptop bekas yang berdebu di pojok meja. Masih hidup, masih bisa dipakai. Dan saya berpikir: *bagaimana kalau laptop ini saja yang jadi server-nya?*
+Lalu, sebuah "musibah" terjadi. Di tengah masa-masa genting penyusunan skripsi, LCD laptop _daily driver_ saya—sebuah **Thinkpad x270**—tiba-tiba rusak total. Biaya perbaikannya sangat mahal, hampir setengah dari harga laptop itu sendiri. Saya akhirnya memutuskan untuk membeli laptop baru. Namun, saya berpikir: _daripada Thinkpad yang otaknya masih sehat ini jadi rongsokan, bagaimana kalau saya jadikan dia sebuah Headless Server?_
 
 ## The Solution: Laptop Bekas → Data Center Mini
 
-Saya menginstal **Proxmox VE** di laptop tersebut dan mengubahnya menjadi mesin virtualisasi. Dengan teknologi **LXC (Linux Containers)**, saya memecah resource laptop yang terbatas menjadi 8 container terisolasi—masing-masing punya "kamar" dan tanggung jawab sendiri:
+Saya menginstal **Proxmox VE** di laptop tersebut dan mengubahnya menjadi mesin virtualisasi. Dengan teknologi **LXC (Linux Containers)**, saya memecah resource laptop yang terbatas menjadi beberapa container terisolasi—masing-masing punya "kamar" dan tanggung jawab sendiri:
 
-1. **LXC 100 (Absensi)** — Production server untuk sistem presensi QR Code. Selalu aktif 24/7.
-2. **LXC 101 (Nextcloud)** — Cloud storage pribadi. Semua file penting saya tersimpan di sini, bukan di Google Drive orang lain.
-3. **LXC 103 (Absensi Staging)** — Clone dari sistem absensi, sengaja dimatikan. Hanya dihidupkan saat saya perlu mengetes fitur baru tanpa risiko merusak production.
-4. **LXC 104 (Nextcloud Staging)** — Backup cadangan untuk infrastruktur storage. Clone utuhnya juga saya simpan di laptop lokal sebagai *Disaster Recovery Plan*—karena laptop bukanlah server ideal, dan saya sadar akan itu.
-5. **LXC 111 (Portfolio)** — Container khusus untuk website yang sedang Anda baca ini.
-6. **LXC 112 (Monitoring & AI Gateway)** — Container ini menjalankan dua peran sekaligus. Pertama, **Uptime Kuma** sebagai "satpam digital" yang memantau detak jantung seluruh container lain secara real-time. Kedua, **9router**—API gateway yang mengorkestrasi beberapa model AI (Gemini, Groq, OpenRouter) menjadi satu endpoint terpadu. Saya menggabungkan keduanya di sini karena keduanya bersifat *supporting service* yang tidak boleh mengganggu container production.
-7. **LXC 120 (Testing)** — Lingkungan uji coba terisolasi untuk eksperimen teknologi baru. Kalau ada tools atau konfigurasi yang ingin saya coba tapi belum yakin dampaknya, saya lempar ke sini dulu. Rusak? Tinggal rebuild, tanpa mengganggu container lain.
-8. **LXC 130 (Dashboard)** — Menjalankan DevOps Learning Dashboard—platform belajar personal saya yang terintegrasi dengan AI evaluator. Container ini berkomunikasi dengan 9router di LXC 112 melalui jaringan internal untuk proses generate studi kasus dan evaluasi jawaban.
+1. **CT 101 (Nextcloud)** — Cloud storage pribadi. Semua file penting saya tersimpan di sini, bukan di Google Drive orang lain.
+2. **CT 111 (Portfolio)** — Container khusus untuk website yang sedang Anda baca ini (production).
+3. **CT 112 (Monitoring & AI Gateway)** — Container ini menjalankan dua peran sekaligus. Pertama, **Uptime Kuma** sebagai "satpam digital" yang memantau detak jantung seluruh container lain secara real-time. Kedua, **9router**—API gateway yang mengorkestrasi beberapa model AI (Gemini, Groq, OpenRouter) menjadi satu endpoint terpadu. Saya menggabungkan keduanya di sini karena keduanya bersifat _supporting service_ yang tidak boleh mengganggu container production.
+4. **CT 120 (Testing)** — Lingkungan uji coba terisolasi untuk eksperimen teknologi baru. Kalau ada tools atau konfigurasi yang ingin saya coba tapi belum yakin dampaknya, saya lempar ke sini dulu. Rusak? Tinggal rebuild, tanpa mengganggu container lain.
 
 ## Network Security: Zero Trust di Jaringan Rumahan
 

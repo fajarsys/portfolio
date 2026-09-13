@@ -4,33 +4,38 @@ description: "Sistem presensi terdistribusi dengan 7 lapis validasi keamanan, de
 date: "2026-07-20"
 tech: "Laravel, Proxmox, TOTP, Geolocation"
 category: "Website & DevOps"
-image: "/images/web/absensi.png"
 ---
 
-## The Problem
+**Sistem Absensi Berbasis QR Code Dinamis** adalah sebuah platform presensi yang saya kembangkan untuk mencegah segala bentuk kecurangan absensi. Sistem ini mengombinasikan *Dynamic QR Code*, *Geolocation*, dan *Device Binding* yang berjalan di atas infrastruktur Proxmox yang aman.
 
-Titip absen. Dua kata yang terdengar sepele, tapi cukup untuk meruntuhkan integritas sebuah sistem presensi. Saya mengamati bagaimana sistem absensi konvensional—baik yang berbasis tanda tangan, fingerprint, bahkan QR Code statis—selalu punya celah yang bisa dieksploitasi. Seseorang bisa memfoto QR Code, mengirimnya lewat WhatsApp ke temannya, dan teman itu bisa absen dari rumah. Sistem yang seharusnya menjamin kehadiran fisik malah jadi formalitas kosong.
+## 1. The Problem
+
+Titip absen. Dua kata yang terdengar sepele, tapi cukup untuk meruntuhkan integritas sebuah sistem presensi. 
+
+Saya mengamati bagaimana sistem absensi konvensional—baik yang berbasis tanda tangan, *fingerprint*, bahkan QR Code statis—selalu punya celah yang bisa dieksploitasi. Seseorang bisa memfoto QR Code, mengirimnya lewat WhatsApp ke temannya, dan teman itu bisa absen dari rumah. Sistem yang seharusnya menjamin kehadiran fisik malah jadi formalitas kosong.
 
 Pertanyaan saya sederhana: *bisakah saya membangun sistem absensi yang benar-benar tidak bisa dicurangi?*
 
-## The Solution: 7-Layer Validation
+## 2. Arsitektur Sistem & Solusi (The 3 Core Pillars)
 
-Jawaban saya adalah pendekatan *Security-by-Design*—bukan menambahkan keamanan di akhir, melainkan menanamnya sejak fondasi. Saya merancang 7 lapisan validasi yang harus dilewati secara berurutan sebelum sistem mengizinkan satu klik "Hadir":
+Jawaban saya adalah pendekatan *Security-by-Design*—bukan menambahkan keamanan di akhir, melainkan menanamnya sejak fondasi. Sebagai fokus riset skripsi, saya mengesampingkan fitur keamanan standar (seperti sesi login atau proteksi CSRF bawaan Laravel) dan memfokuskan arsitektur pada **3 pilar validasi utama** yang secara spesifik dirancang untuk menangkal kecurangan:
 
-1. **Authentication** — Sesi login yang terverifikasi. Dasar, tapi wajib.
-2. **Device Binding** — Akun dikunci ke satu perangkat spesifik melalui *fingerprint* perangkat. Pinjam HP teman? Tidak akan bisa.
-3. **User-Agent Check** — Memastikan permintaan datang dari peramban asli, bukan *script* otomasi atau Postman.
-4. **CSRF Token** — Proteksi bawaan Laravel terhadap injeksi permintaan lintas situs.
-5. **Dynamic QR (TOTP)** — Inilah inti pertahanannya. QR Code di-*generate* ulang setiap 15 detik menggunakan algoritma *Time-Based One-Time Password*. Screenshot QR? Sudah kedaluwarsa sebelum sempat dikirim.
-6. **Geolocation (Haversine Formula)** — Koordinat GPS pengguna divalidasi terhadap radius lokasi kantor. Fake GPS? Saya menambahkan deteksi anomali untuk itu.
-7. **Anti-Spam Cooldown** — Jeda 15 menit antar-scan untuk mencegah *brute-force* presensi.
+![Workflow Arsitektur Sistem Absensi](/images/web/workflow_attendance.drawio.png)
 
-Tujuh lapis ini bukan paranoia—ini standar yang saya tetapkan karena saya ingin sistem ini benar-benar bisa dipercaya ketika diuji di lapangan.
+Tiga lapis validasi ini harus dilewati secara berurutan sebelum sistem mengizinkan satu klik "Hadir":
 
-## Deployment & Infrastructure
+1. **Modifikasi Dynamic QR (TOTP)** — Inilah inti pertahanannya. QR Code tidak statis, melainkan di-*generate* ulang setiap 15 detik menggunakan algoritma *Time-Based One-Time Password* (TOTP). Jika karyawan memfoto QR dan mengirimkannya ke teman via WhatsApp, *screenshot* tersebut sudah kedaluwarsa sebelum sempat di-*scan*.
+2. **Geolocation (Haversine Formula)** — Koordinat GPS pengguna divalidasi terhadap titik kordinat radius kampus/kantor menggunakan *Haversine Formula* untuk menghitung jarak presisi. Untuk menangkal eksploitasi manipulasi lokasi (Fake GPS), saya menambahkan deteksi anomali pada pergerakan kordinat.
+3. **Device Binding (Device Lock ID)** — Akun pengguna dikunci secara permanen pada satu *hardware* perangkat keras secara spesifik. Jika seseorang mencoba "titip absen" dengan meminjamkan akunnya ke HP teman yang berada di lokasi, sistem akan langsung memblokirnya karena *Device ID* tidak cocok.
 
-Sistem ini tidak berjalan di VPS sewaan. Ia hidup di **Proxmox VE** saya—di dalam LXC Container yang terisolasi, diekspos ke publik melalui **Cloudflare Tunnel** (tanpa membuka port di router), dan di-deploy otomatis lewat **GitHub Actions** dengan *Self-Hosted Runner*. Infrastruktur yang sama yang menopang proyek-proyek saya lainnya.
+Ketiga pilar inilah yang menjadikan sistem ini benar-benar tangguh ketika diuji di lapangan.
 
-## Research Impact
+## 3. Deployment & Infrastructure
 
-Proyek ini adalah bagian dari skripsi saya. Selama pengujian lapangan, kombinasi *Geo-Fencing* dan *Dynamic TOTP* terbukti **100% efektif** memblokir setiap upaya kecurangan yang kami simulasikan—termasuk Fake GPS, screenshot QR, dan percobaan akses dari perangkat tidak terdaftar. Bukan angka teoritis, tapi hasil pengujian nyata di lingkungan produksi.
+Sistem ini tidak berjalan di VPS sewaan. Ia hidup di **Proxmox VE** saya—di dalam LXC Container yang terisolasi, diekspos ke publik melalui **Cloudflare Tunnel** (tanpa membuka *port* di router), dan di-*deploy* otomatis lewat **GitHub Actions** dengan *Self-Hosted Runner*. Infrastruktur yang sama yang menopang proyek-proyek saya lainnya.
+
+## 4. Research Impact
+
+Proyek ini adalah bagian dari skripsi saya. Selama pengujian lapangan, kombinasi *Geo-Fencing* dan *Dynamic TOTP* terbukti **100% efektif** memblokir setiap upaya kecurangan yang kami simulasikan—termasuk Fake GPS, *screenshot* QR, dan percobaan akses dari perangkat tidak terdaftar. 
+
+Bukan angka teoritis, tapi hasil pengujian nyata di lingkungan produksi.

@@ -1,0 +1,58 @@
+---
+title: "Belajar Otodidak Tanpa Mentor: Bagaimana Saya Menjadikan AI Sebagai Guru (dan Menghemat Biaya)"
+description: "Cerita tentang rasa frustrasi belajar mandiri yang acak-acakan, hingga akhirnya menemukan solusi menggunakan 9router untuk membangun mentor AI berbiaya rendah."
+date: "2026-09-13"
+---
+
+Belajar sesuatu yang baru itu menyenangkan. Tapi belajar sesuatu yang sangat teknis seperti DevOps secara otodidak, tanpa ada yang mengarahkan? Itu seperti berjalan di tengah hutan tanpa kompas.
+
+Saat saya memutuskan untuk mendalami DevOps, saya dihadapkan pada lautan informasi yang tak berujung. Hari ini saya belajar Docker, besok melompat ke konfigurasi Nginx, lusa tiba-tiba pusing memikirkan Kubernetes. 
+
+## Masalah: Belajar yang Acak-acakan
+
+Kebebasan belajar otodidak adalah pedang bermata dua. Karena tidak punya mentor atau guru, proses belajar saya menjadi sangat **acak-acakan**. Tidak ada silabus yang mengikat. Tidak ada kurikulum yang logis. 
+
+Tapi yang paling parah dari belajar tanpa mentor adalah: **tidak ada yang mengoreksi saya saat saya salah**. 
+
+Saya bisa saja menulis skrip Dockerfile yang berhasil berjalan, tapi dipenuhi dengan *security vulnerability* atau sangat tidak efisien ukurannya. Karena aplikasi saya berjalan tanpa error, saya mengira pemahaman saya sudah 100% benar. Saya butuh seseorang—atau sesuatu—untuk mengevaluasi saya secara objektif.
+
+## Solusi: AI Sebagai Mentor Pribadi
+
+Saya memutuskan untuk membangun sistem di mana AI akan bertindak sebagai mentor saya. AI ini akan memberikan materi, memberikan saya studi kasus nyata, lalu mengoreksi jawaban saya layaknya seorang instruktur *bootcamp* yang kejam tapi suportif.
+
+Namun, mengintegrasikan AI cerdas sebagai mentor tidaklah murah.
+
+Jika saya mengirimkan seluruh konteks materi, studi kasus, dan *source code* jawaban saya ke API konvensional secara terus-menerus, tagihan *token* API saya akan membengkak. Mentor digital ini bisa-bisa lebih mahal daripada menyewa mentor manusia!
+
+## Penyelamat Dompet: 9router dan Token Compression
+
+Di tengah pencarian solusi, saya menemukan **9router**. 
+
+Pada dasarnya, 9router adalah sebuah *API gateway* untuk berbagai model AI. Tapi alasan utama saya menggunakannya bukanlah untuk *routing*-nya, melainkan fitur **token compression**-nya yang sangat agresif.
+
+Saat saya mengirim percakapan panjang ke mentor AI saya, 9router secara pintar akan mengompresi konteks tersebut sebelum meneruskannya ke model AI (seperti Gemini atau Claude). 
+
+```json
+// Contoh respons payload dari 9router saat saya submit tes
+{
+  "model": "gemini-pro-evaluator",
+  "usage": {
+    "prompt_tokens": 142,      // Sangat kecil berkat kompresi!
+    "completion_tokens": 215,
+    "total_cost": "$0.0001"    // Jauh lebih hemat
+  },
+  "feedback": "Konfigurasi Nginx kamu sudah berjalan, tapi kamu lupa menambahkan header keamanan..."
+}
+```
+
+Dengan kompresi ini, saya bisa mengirimkan konteks materi yang sangat panjang tanpa takut *prompt tokens* saya meledak. Biaya API saya turun drastis, tapi kualitas evaluasi dan *feedback* yang saya terima tetap sama pintarnya.
+
+## Yang Saya Pelajari
+
+Proyek ini menyadarkan saya bahwa memecahkan masalah itu tidak selalu tentang menulis kode yang rumit. Terkadang, menemukan *tool* yang tepat (seperti 9router) untuk mengatasi kendala infrastruktur/biaya adalah kunci dari keberhasilan sebuah proyek.
+
+Saya memang tidak punya mentor manusia untuk membimbing saya belajar DevOps. Tapi dengan sedikit kreativitas dan keahlian *engineering*, saya berhasil merakit mentor pribadi saya sendiri yang siap membimbing saya 24 jam sehari, tanpa membuat saya bangkrut.
+
+---
+
+*Ingin melihat bagaimana mentor AI ini diimplementasikan dalam sebuah aplikasi nyata? Cek detail teknisnya di [DevOps Learning Dashboard](/projects/devops-dashboard).*
