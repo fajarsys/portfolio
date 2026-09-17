@@ -2,7 +2,7 @@
 title: "Proxmox Node 2: Bare Metal Revival"
 description: "Menghidupkan kembali laptop rusak tanpa layar, keyboard, dan tombol power menjadi server virtualisasi Proxmox untuk laboratorium enterprise."
 date: "2026-08-09"
-tech: "Proxmox VE, Terraform, Ansible, Docker, GitHub Actions, Wake-on-LAN, Tailscale"
+tech: "Proxmox VE, LXC, Wake-on-LAN, Tailscale"
 category: "Infrastructure"
 image: "/images/other/labs_node2.jpg"
 ---
@@ -25,16 +25,14 @@ Setelah instalasi Proxmox selesai, server berjalan murni secara *headless* (tanp
 
 ## The Topology
 
-Berbeda dengan Node 1 yang dikonfigurasi manual untuk *production*, Node 2 dirancang sejak awal sebagai *sandbox* otomatis yang 100% dikendalikan oleh kode.
-
-Saat ini Node 2 menjalankan infrastruktur campuran (LXC & VM) yang dikelola sepenuhnya melalui kode:
+Berbeda dengan Node 1 yang dikonfigurasi manual untuk *production*, Node 2 dirancang sejak awal sebagai *sandbox* otomatis. Saat ini ia menjalankan infrastruktur campuran (LXC & VM):
 
 1. **CT 101 (CI-Runners)** — Markas utama *Self-Hosted Runner* untuk repositori `labs-iac`. Ini adalah "otak" otomatisasi yang mengeksekusi *pipeline* Terraform dan Ansible secara mandiri.
 2. **CT 110 (Gateway)** — Berfungsi sebagai *reverse proxy* dan pengatur trafik keluar-masuk (ingress) untuk seluruh eksperimen di Node 2.
 3. **VM 120 (Immutable App)** — *Virtual Machine* khusus yang menjalankan aplikasi secara *immutable* (tidak dapat diubah setelah di-deploy), memastikan konsistensi dan reliabilitas tingkat tinggi.
 4. **CT 114 (Database Server)** — Container terpisah yang didedikasikan murni untuk *database* (MySQL/PostgreSQL), mengamankan persistensi data dari *layer* aplikasi.
 
-Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Dikelola sepenuhnya lewat kode, di-deploy lewat CI/CD, diakses lewat VPN, dan dihidupkan lewat HP. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
+Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Diakses lewat VPN, dihidupkan lewat HP, dan siap menerima beban kerja kapan saja. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
 
 > [!NOTE]
 > Server **Node 2** ini menjadi fondasi *hardware* untuk eksperimen CI/CD dan GitOps saya. Penasaran bagaimana saya membangun arsitektur *Immutable Infrastructure* (Packer, Terraform, Ansible) di atas rongsokan ini? **[Baca selengkapnya di proyek Labs IaC: Immutable Infrastructure](/projects/immutable-infrastructure)**.
