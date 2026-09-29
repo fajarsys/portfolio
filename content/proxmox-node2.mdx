@@ -34,5 +34,9 @@ Berbeda dengan Node 1 yang dikonfigurasi manual untuk *production*, Node 2 diran
 
 Dari laptop yang secara fisik sudah "mati" — tanpa layar, tanpa keyboard, tanpa tombol power — kini ia berdiri sebagai Node 2 dalam infrastruktur homelab saya. Diakses lewat VPN, dihidupkan lewat HP, dan siap menerima beban kerja kapan saja. Bukti bahwa hardware tidak perlu sempurna untuk menjadi berguna. Yang dibutuhkan hanya kemauan untuk duduk, membongkar, membersihkan, dan mencoba lagi.
 
+## What's Next
+
+Rencana berikutnya: menggabungkan Node 1 dan Node 2 menjadi **Proxmox Cluster**, memasang **K3s** sebagai *control plane* Kubernetes, dan mengintegrasikan perangkat **IoT** sebagai sistem *alert* fisik yang terhubung langsung ke Telegram.
+
 > [!NOTE]
 > Server **Node 2** ini menjadi fondasi *hardware* untuk eksperimen CI/CD dan GitOps saya. Penasaran bagaimana saya membangun arsitektur *Immutable Infrastructure* (Packer, Terraform, Ansible) di atas rongsokan ini? **[Baca selengkapnya di proyek Labs IaC: Immutable Infrastructure](/projects/immutable-infrastructure)**.

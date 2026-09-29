@@ -1,0 +1,56 @@
+---
+title: "NoteTrigger: Screenshot → AI → Nextcloud"
+description: "Otomasi personal yang mengubah screenshot TikTok menjadi catatan terstruktur dan menyimpannya langsung ke Nextcloud—dipicu hanya dengan satu kiriman pesan Telegram."
+date: "2026-09-29"
+tech: "n8n, Telegram Bot, 9router, Nextcloud, WebDAV"
+category: "Automation"
+---
+
+Setiap kali saya scroll TikTok dan menemukan sesuatu yang menarik—tips produktivitas, resep, referensi desain, atau kutipan—saya selalu berpikir: _"Nanti saya cari lagi."_ Dan tentu saja, saya tidak pernah menemukannya lagi.
+
+Screenshot tersimpan begitu saja di galeri, menumpuk tanpa konteks, dan tidak pernah benar-benar berguna.
+
+## The Problem
+
+Masalahnya bukan pada niat, tapi pada **gesekan (friction)**. Untuk menyimpan sebuah catatan secara terstruktur, saya harus:
+
+1. Screenshot konten
+2. Buka aplikasi catatan
+3. Buat entri baru
+4. Tulis judul dan konteks
+5. Simpan
+
+Lima langkah itu cukup untuk membuat saya malas dan akhirnya melewatinya. Yang saya butuhkan adalah proses yang gesekannya **mendekati nol**.
+
+## The Solution: Kirim, Selesai.
+
+Saya membangun sebuah _pipeline_ otomasi menggunakan **n8n** yang menghubungkan tiga ekosistem dari homelab saya sendiri:
+
+![Workflow n8n: Telegram Trigger → Get File → AI Translation → Upload Nextcloud → Konfirmasi](/images/automation/note-trigger.drawio.png)
+
+Alurnya sangat sederhana dari sisi pengguna (saya):
+
+1. **Screenshot** konten menarik
+2. **Kirim ke Telegram Bot** — selesai, letakkan HP, lanjut istirahat
+
+Sisanya dikerjakan mesin secara otomatis di latar belakang.
+
+## The Pipeline: How It Works
+
+Di balik layar, n8n mengorkestrasi seluruh alur kerja berikut:
+
+1. **Telegram Trigger** — Bot menerima pesan masuk (screenshot/foto). Ini adalah satu-satunya aksi manual yang diperlukan dari saya.
+2. **Get a File** — n8n mengambil file gambar dari server Telegram menggunakan token bot.
+3. **Code (Persiapan)** — Metadata gambar disiapkan: nama file di-_generate_ otomatis berdasarkan timestamp agar tidak ada konflik.
+4. **HTTP Request → 9router** — Gambar dikirimkan ke **[9router](/projects/proxmox-arch)**—API gateway AI saya yang berjalan di LXC 112. 9router meneruskannya ke model AI (Gemini) untuk menganalisis isi gambar dan menghasilkan catatan terstruktur dalam format Markdown.
+5. **Code (Formatting)** — Output AI dibersihkan dan diformat menjadi file `.md` yang siap disimpan.
+6. **Upload a File → Nextcloud (WebDAV)** — File Markdown diunggah langsung ke **[Nextcloud](/projects/proxmox-arch)** saya melalui protokol WebDAV ke folder `/Notes/`.
+7. **Send a Text Message** — Bot membalas ke Telegram saya dengan dua hal sekaligus: konfirmasi bahwa file berhasil tersimpan di Nextcloud, beserta **isi ringkasan hasil ekstraksi AI** dari screenshot tadi. Saya bisa langsung membaca catatan tanpa perlu membuka Nextcloud sama sekali.
+
+## Why This Matters
+
+Proyek ini kecil. Tidak ada _frontend_ yang perlu dibangun, tidak ada skema _database_ yang perlu dirancang dari nol. Yang ada hanya sebuah _workflow_ yang menghubungkan tools yang sudah berjalan di homelab saya—dan hasilnya langsung terasa. Tapi inilah yang saya percaya sebagai nilai sebenarnya dari DevOps dan otomasi:
+
+> **Bukan tentang skala. Tapi tentang menghilangkan gesekan dari hal-hal yang Anda lakukan setiap hari.**
+
+Seluruh komponen yang digunakan—Telegram Bot, n8n, 9router, Nextcloud—semuanya berjalan di atas infrastruktur homelab Proxmox saya sendiri. Tidak ada biaya berlangganan, tidak ada data yang keluar ke layanan pihak ketiga. Sepenuhnya privat dan _self-hosted_.
