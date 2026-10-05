@@ -1,12 +1,12 @@
-name: Deploy Portfolio to Proxmox LXC
+name: Deploy Portfolio to K3s
 
 on:
   push:
     branches:
-      - main # Memicu deploy otomatis setiap kali ada kode yang di-push ke branch main
+      - main
 
 jobs:
-  # TAHAP 1: Kompilasi di server awan GitHub 
+  # TAHAP 1: Kompilasi di server awan GitHub (TIDAK BERUBAH)
   build_and_push:
     runs-on: ubuntu-latest
     steps:
@@ -26,13 +26,24 @@ jobs:
           push: true
           tags: anggaslenting178/portfolio-nextjs:latest
 
-  # TAHAP 2: Deployment di LXC lokal (Tugas ringan)
-  deploy_to_lxc:
+  # TAHAP 2: Deployment di klaster K3s melalui runner lokal
+  deploy_to_k3s:
     needs: build_and_push
-    runs-on: self-hosted
+    runs-on: [self-hosted, deploy-k3s-portfolio] # Pastikan label ini sesuai dengan yang Anda buat tadi
     steps:
-      - name: Pull and Restart Container
+      - name: Setup Kubeconfig and Restart Deployment
+        env:
+          KUBECONFIG_DATA: ${{ secrets.KUBE_KONFIG }}
         run: |
-          cd /app/portfolio
-          docker compose pull
-          docker compose up -d
+          # 1. Menyiapkan Kubeconfig dari GitHub Secrets agar runner bisa "berbicara" dengan K3s Master
+          mkdir -p ~/.kube
+          echo "$KUBECONFIG_DATA" > ~/.kube/config
+          chmod 600 ~/.kube/config
+          export KUBECONFIG=~/.kube/config
+          
+          # 2. Memerintahkan K3s untuk memulai ulang Pod (Zero Downtime)
+          # Karena tag image menggunakan 'latest', Kubernetes otomatis akan menarik image terbaru dari Docker Hub
+          kubectl rollout restart deployment portfolio-deployment
+          
+          # 3. Memantau proses update hingga selesai
+          kubectl rollout status deployment portfolio-deployment
