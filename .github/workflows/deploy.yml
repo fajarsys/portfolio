@@ -29,7 +29,7 @@ jobs:
   # TAHAP 2: Deployment di klaster K3s melalui runner lokal
   deploy_to_k3s:
     needs: build_and_push
-    runs-on: [self-hosted, deploy-k3s-portfolio] # Pastikan label ini sesuai dengan yang Anda buat tadi
+    runs-on: [self-hosted, deploy-k3s-portfolio]
     steps:
       - name: Setup Kubeconfig and Restart Deployment
         env:

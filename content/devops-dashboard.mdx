@@ -2,11 +2,11 @@
 title: "DevOps Learning Dashboard with AI Evaluator"
 description: "Platform belajar personal yang mengkombinasikan AI-powered evaluation, automated content delivery, dan arsitektur zero-trust untuk mengukur kompetensi DevOps secara objektif."
 date: "2026-07-29"
-tech: "Laravel 13, PostgreSQL, 9router AI, Tailscale, Docker"
-category: "Website & DevOps"
+tech: "Laravel 13, PostgreSQL StatefulSet, 9router AI, Tailscale, K3s"
+category: "Web Application"
 ---
 
-**DevOps Learning Dashboard** adalah sebuah platform evaluasi mandiri berbasis Laravel 13 yang menggunakan dua agen AI secara terpisah: satu sebagai "Guru" yang menyuplai materi pembelajaran (_Hermes_), dan satu lagi sebagai "Penguji" yang menilai kompetensi saya (_9router_). Semuanya berjalan secara tertutup (zero-trust) di atas jaringan Tailscale VPN.
+**DevOps Learning Dashboard** adalah sebuah platform evaluasi mandiri berbasis Laravel 13 yang menggunakan dua agen AI secara terpisah: satu sebagai "Guru" yang menyuplai materi pembelajaran (_Hermes_), dan satu lagi sebagai "Penguji" yang menilai kompetensi saya (_9router_). Semuanya berjalan secara tertutup (zero-trust) di atas klaster K3s yang terintegrasi dengan jaringan Tailscale VPN.
 
 ## 1. The Problem
 
@@ -27,9 +27,10 @@ Arsitektur ini terdiri dari dua pilar AI utama:
 ## 3. Tech Stack & Justifikasi
 
 - **Laravel 13**: Dipilih karena arsitektur _monolith_-nya yang matang memungkinkan saya membangun backend (API untuk Hermes) dan frontend (Dashboard) secara cepat tanpa _overhead_ yang berlebihan.
+- **PostgreSQL StatefulSet**: Berjalan di dalam K3s sebagai *StatefulSet* dengan penyimpanan persisten (PVC), mengamankan data riwayat penilaian AI dari siklus hidup pod.
 - **9router AI**: Memungkinkan saya beralih dari Gemini ke model AI lain kapan pun dengan _zero-code change_, mencegah ketergantungan pada satu vendor (Vendor Lock-in).
-- **Tailscale**: Menghubungkan Laravel (di Proxmox) dengan node 9router secara _peer-to-peer_. Ini memastikan keamanan _Zero-Trust_ — saya tidak perlu membuka _port_ publik apapun di router rumah saya.
-- **Docker & CI/CD**: Sama seperti proyek lainnya, _deployment_ sepenuhnya otomatis. Setiap `git push` memicu Self-Hosted Runner di Proxmox untuk melakukan instalasi dan _rebuild_ di dalam Docker container.
+- **Tailscale & K3s Gateway**: Menghubungkan klaster K3s dengan node 9router secara _peer-to-peer_. Ini memastikan keamanan _Zero-Trust_ — saya tidak perlu membuka _port_ publik apapun di router rumah saya.
+- **K3s CI/CD Rollout**: Setiap `git push` memicu build image ke *local registry* dan memicu *rolling restart* Pod di K3s secara otomatis tanpa interupsi.
 
 ## 4. Key Features & Hasil Akhir
 

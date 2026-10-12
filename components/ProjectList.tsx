@@ -23,8 +23,18 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
   // Set tab awal ke "All" (Semua)
   const [activeTab, setActiveTab] = useState("All");
 
-  // 1. Kumpulkan semua kategori yang ada secara otomatis, lalu hapus duplikat
-  const categories = ["All", ...Array.from(new Set(projects.map(p => p.meta.category || "Uncategorized")))];
+  // 1. Kumpulkan semua kategori yang ada secara otomatis, lalu urutkan secara terstruktur
+  const categoryOrder = ["Infrastructure", "Web Application", "Automation"];
+  const dynamicCategories = Array.from(new Set(projects.map(p => p.meta.category || "Uncategorized")));
+  dynamicCategories.sort((a, b) => {
+    const idxA = categoryOrder.indexOf(a);
+    const idxB = categoryOrder.indexOf(b);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    return a.localeCompare(b);
+  });
+  const categories = ["All", ...dynamicCategories];
 
   // 2. Saring (filter) proyek berdasarkan tab yang sedang aktif
   const filteredProjects = activeTab === "All" 

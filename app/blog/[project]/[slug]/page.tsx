@@ -2,6 +2,11 @@
 import { getBlogPostBySlug, getProjectBySlug } from '@/lib/mdx';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
+import ZoomableImage from '@/components/ZoomableImage';
+
+const mdxComponents = {
+  img: (props: any) => <ZoomableImage {...props} />,
+};
 
 export default async function BlogPost({ params }: { params: { project: string; slug: string } }) {
   const { project, slug } = await params;
@@ -66,7 +71,7 @@ export default async function BlogPost({ params }: { params: { project: string; 
       {/* --- CONTENT SECTION --- */}
       <div className="max-w-4xl mx-auto px-6 py-16">
         <article className="prose prose-invert prose-blue max-w-none">
-          <MDXRemote source={content} />
+          <MDXRemote source={content} components={mdxComponents} />
         </article>
       </div>
 

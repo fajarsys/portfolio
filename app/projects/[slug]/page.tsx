@@ -2,6 +2,11 @@
 import { getProjectBySlug, getBlogPostsByProject } from '@/lib/mdx';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
+import ZoomableImage from '@/components/ZoomableImage';
+
+const mdxComponents = {
+  img: (props: any) => <ZoomableImage {...props} />,
+};
 
 export default async function ProjectDetail({ params }: { params: { slug: string } }) {
   const { slug } = await params;
@@ -39,11 +44,10 @@ export default async function ProjectDetail({ params }: { params: { slug: string
 
           {/* --- COVER IMAGE --- */}
           {meta.image && (
-            <div className="mt-16 w-full rounded-2xl overflow-hidden border border-gray-800 shadow-2xl relative bg-gray-900">
-              <img 
+            <div className="mt-12 w-full">
+              <ZoomableImage 
                 src={meta.image} 
                 alt={meta.title || "Project Cover Image"} 
-                className="w-full h-auto object-contain hover:scale-[1.02] transition-transform duration-700"
               />
             </div>
           )}
@@ -53,7 +57,7 @@ export default async function ProjectDetail({ params }: { params: { slug: string
       {/* --- CONTENT SECTION --- */}
       <div className="max-w-4xl mx-auto px-6 py-16">
         <article className="prose prose-invert prose-blue max-w-none">
-          <MDXRemote source={content} />
+          <MDXRemote source={content} components={mdxComponents} />
         </article>
       </div>
 

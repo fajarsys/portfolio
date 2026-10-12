@@ -2,11 +2,11 @@
 title: "Sistem Absensi Berbasis QR Code Dinamis"
 description: "Sistem presensi terdistribusi dengan 7 lapis validasi keamanan, device binding, dan infrastruktur self-hosted yang tangguh."
 date: "2026-07-20"
-tech: "Laravel, Proxmox, TOTP, Geolocation"
-category: "Website & DevOps"
+tech: "Laravel, K3s, Reverb, MySQL StatefulSet, TOTP, Geolocation"
+category: "Web Application"
 ---
 
-**Sistem Absensi Berbasis QR Code Dinamis** adalah sebuah platform presensi yang saya kembangkan untuk mencegah segala bentuk kecurangan absensi. Sistem ini mengombinasikan *Dynamic QR Code*, *Geolocation*, dan *Device Binding* yang berjalan di atas infrastruktur Proxmox yang aman.
+**Sistem Absensi Berbasis QR Code Dinamis** adalah sebuah platform presensi yang saya kembangkan untuk mencegah segala bentuk kecurangan absensi. Sistem ini mengombinasikan *Dynamic QR Code*, *Geolocation*, dan *Device Binding* yang berjalan di atas klaster K3s yang tangguh.
 
 ## 1. The Problem
 
@@ -32,7 +32,7 @@ Ketiga pilar inilah yang menjadikan sistem ini benar-benar tangguh ketika diuji 
 
 ## 3. Deployment & Infrastructure
 
-Sistem ini tidak berjalan di VPS sewaan. Ia hidup di **Proxmox VE** saya—di dalam LXC Container yang terisolasi, diekspos ke publik melalui **Cloudflare Tunnel** (tanpa membuka *port* di router), dan di-*deploy* otomatis lewat **GitHub Actions** dengan *Self-Hosted Runner*. Infrastruktur yang sama yang menopang proyek-proyek saya lainnya.
+Sistem ini tidak berjalan di VPS sewaan. Ia hidup di dalam klaster **K3s (Kubernetes)** di atas Proxmox VE. Aplikasi web dan *WebSocket server* (Laravel Reverb) dipecah menjadi dua Pod terpisah yang berjalan berdampingan, sementara database MySQL 8.0 dikelola melalui **StatefulSet** dengan *PersistentVolumeClaim* terisolasi untuk memastikan data transaksi presensi tetap aman dari siklus hidup pod. Seluruh *traffic* publik dijembatani secara aman melalui **Cloudflare Tunnel Ingress**, dan setiap pembaruan kode di-rollout secara otomatis lewat **GitHub Actions** dengan runner lokal.
 
 ## 4. Research Impact
 

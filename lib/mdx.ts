@@ -30,6 +30,13 @@ export function getProjects() {
         slug,
         meta: { ...data, image }, 
       };
+    })
+    .sort((a, b) => {
+      const metaA = a.meta as Record<string, any>;
+      const metaB = b.meta as Record<string, any>;
+      const dateA = new Date(metaA.date || 0).getTime();
+      const dateB = new Date(metaB.date || 0).getTime();
+      return dateB - dateA;
     });
 }
 

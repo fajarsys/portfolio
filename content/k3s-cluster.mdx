@@ -1,0 +1,81 @@
+---
+title: "K3s Homelab Cluster: Cloud-Native Workload Orchestration"
+description: "Migrasi ekosistem homelab ke arsitektur Kubernetes ringan (K3s). Mengorkestrasi multi-aplikasi, database StatefulSet, Cloudflare Tunnel ingress, dan automated GitOps deployment."
+date: "2026-10-12"
+tech: "K3s, Kubernetes, StatefulSet, Ingress, Cloudflare Tunnel, Tailscale, GitHub Actions"
+category: "Infrastructure"
+---
+
+## 1. The Problem: Homelab Sprawl & Batasan Kontainer Mandiri
+
+Ketika homelab saya mulai berkembang—menjalankan portofolio Next.js, sistem presensi QR TOTP (_Absensi_), hingga _DevOps Dashboard_ berbasis AI—saya menghadapi pola masalah klasik di dunia infrastruktur: **Homelab Sprawl**.
+
+Awalnya, setiap aplikasi dijalankan secara mandiri di dalam Docker container atau LXC terpisah di atas Proxmox. Pendekatan ini bekerja dengan baik di awal, namun seiring bertambahnya beban kerja:
+
+- **Port Management Rentan Konflik**: Setiap container berebut port host atau membutuhkan Nginx Reverse Proxy manual yang harus di-update setiap kali ada endpoint baru.
+- **Siklus Hidup Database yang Rapuh**: Menyimpan data di container lokal tanpa pola penyimpanan terisolasi membuat proses pemeliharaan terasa menegangkan.
+- **Ketiadaan Self-Healing**: Jika suatu service mengalami memori bocor (_OOM_) atau crash di tengah malam, sistem tidak memiliki mekanisme otomatis untuk me-restart pod secara cerdas.
+- **Deployment Terfragmentasi**: Perlu script dan runner terpisah untuk setiap container individual.
+
+Saya butuh fondasi yang lebih dewasa: sebuah platform orkestrasi deklaratif standar enterprise yang mampu mengatur _networking_, _storage_, _scaling_, dan _lifecycle_ seluruh aplikasi secara otomatis.
+
+---
+
+## 2. The Solution: K3s Lightweight Kubernetes
+
+Pilihan ideal untuk masalah ini tentu adalah **Kubernetes**. Namun, menjalankan _Vanilla Kubernetes_ (k8s standar) di homelab adalah pemborosan sumber daya—_control plane_ vanilla k8s dan dependensi etcd bisa menelan RAM hingga 2GB+ bahkan sebelum menjalankan beban kerja pertama.
+
+Solusi saya adalah **K3s**—distribusi Kubernetes bersertifikasi CNCF yang dirancang khusus untuk lingkungan hemat sumber daya (_resource-constrained environments_):
+
+- Seluruh komponen (API Server, Controller, Scheduler, Kubelet) dikemas dalam **satu binary ringan** berukuran kurang dari 100MB.
+- Memori _idle_ sangat kecil, menyisakan sebagian besar kapasitas RAM server fisik untuk aplikasi dan database.
+- 100% kompatibel dengan API Kubernetes resmi, memungkinkan saya menulis manifest deklaratif (`Deployment`, `Service`, `Ingress`, `StatefulSet`) persis seperti di lingkungan cloud publik (AWS EKS atau GCP GKE).
+
+![Arsitektur K3s Homelab Cluster](/images/other/arsitektur-homelab-k3s.png)
+
+---
+
+## 3. Arsitektur Sistem & Orkestrasi Multi-Layer
+
+Seluruh arsitektur di atas diorkestrasi di dalam lingkungan **Proxmox VE (Baremetal)** yang terbagi secara presisi menjadi beberapa zona dan _node_:
+
+### 1. Ingress & Routing Layer (Zero-Trust Gateway)
+
+Trafik yang masuk ke klaster dipisahkan berdasarkan hak akses dan tujuannya:
+
+- **Trafik Publik (Cloudflare Tunnel)**: Pengguna publik mengakses domain (`fajarsys.my.id`, `absensimercusuar.biz.id`) melewati _Cloudflare Edge (DNS & Proxy)_, lalu diteruskan via terowongan terenkripsi langsung ke Pod **Cloudflared Tunnel**. Tidak ada port yang terbuka di router rumah.
+- **Akses Privat Admin (Tailscale VPN)**: Admin/Developer terhubung ke jaringan _peer-to-peer_ Tailscale yang bermuara di Pod **Tailscale Gateway**.
+- **Nginx Ingress Controller (`10.43.234.72`)**: Bertindak sebagai titik temu (_single entrypoint_) di namespace `kube-system` yang menerima koneksi dari kedua gateway tersebut, lalu mendistribusikannya ke masing-masing Pod aplikasi berdasarkan _hostname_ dan _path_.
+
+### 2. Multi-Node Workload Division (Separation of Concerns)
+
+Klaster K3s dibagi menjadi 3 peran node khusus:
+
+- **`k3s-nexus` (Control Plane)**: Menjalankan Kube API Server dan etcd/datastore untuk memproses seluruh perintah orkestrasi klaster.
+- **`agent-01` (Application Workloads)**: Node pekerja khusus aplikasi yang menjalankan:
+  - **Portfolio Pod**: Melayani `fajarsys.my.id` (Next.js SSR).
+  - **Absensi App Pod**: Melayani `absensimercusuar.biz.id` (Laravel).
+  - **Absensi Reverb Pod**: Melayani koneksi WebSocket realtime di port `:6001`.
+  - **Dashboard App Pod**: Melayani aplikasi dashboard pembelajaran internal.
+- **`db-01` (Database Layer)**: Node khusus yang mengisolasi database agar beban komputasi aplikasi tidak mengganggu I/O disk database:
+  - **Dashboard DB** & **Absensi DB**: Berjalan sebagai **StatefulSet** dengan **PersistentVolumeClaim (PVC)** independen untuk menjamin keabadian data presensi dan riwayat evaluasi AI.
+
+### 3. CI/CD & Local Container Registry (`LXC 101`)
+
+Otomasi deployment tidak membebani worker node aplikasi, melainkan ditangani oleh container pendukung:
+
+1. Developer melakukan `git push` ke repositori GitHub.
+2. Agen **GitHub Actions Self-Hosted Runner** di dalam `LXC 101` mengambil antrean pekerjaan via _long polling_.
+3. Runner membangun Docker image dan langsung melakukan push ke **Internal Registry (`10.0.0.101:5000`)** di jaringan lokal, menghemat bandwidth internet secara drastis.
+4. Runner mengirimkan instruksi `kubectl apply` / `kubectl rollout restart` ke API Server di `k3s-nexus`.
+5. Node `agent-01` menarik image segar dari `10.0.0.101:5000` dan K3s melakukan **Rolling Update** secara otomatis tanpa _downtime_.
+
+---
+
+## 4. The Result: Dari Manual Server ke Private Cloud
+
+Dengan migrasi ke K3s:
+
+- **Satu Sumber Kebenaran (Single Source of Truth)**: Semua konfigurasi sistem (dari storage hingga networking) terdokumentasi dalam kode manifest YAML.
+- **Self-Healing Berjalan Otomatis**: Jika ada Pod yang mengalami error, K3s langsung membuat replika baru dalam hitungan detik.
+- **Efisiensi Maksimal**: Server homelab laptop bekas kini bertindak layaknya _Private Cloud Platform_ modern yang tangguh, hemat daya, dan siap diskalakan kapan pun dibutuhkan.
