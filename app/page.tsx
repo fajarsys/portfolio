@@ -25,7 +25,7 @@ export default function Home() {
       <nav className="flex items-center justify-between mb-24 relative z-10">
         <div className="text-2xl font-black text-white flex items-center gap-2">
           <Server className="w-8 h-8 text-blue-500" />
-          <span>BUDI<span className="text-blue-500">.</span></span>
+          <span>FAJAR<span className="text-blue-500">.</span></span>
         </div>
         <div className="flex gap-6 text-xl text-gray-500">
           {/* Tombol About Me / Personal Page */}
@@ -44,17 +44,11 @@ export default function Home() {
         <div className="lg:w-1/2 flex flex-col self-start lg:sticky lg:top-32 mb-16 lg:mb-0">
           <FadeIn delay={0.1}>
             <h1 className="text-6xl md:text-7xl font-black text-white mb-8 tracking-tighter">
-              Hi, I&apos;m <span className="text-blue-500">Budi.</span>
+              Hi, I&apos;m <span className="text-blue-500">Fajar Budiman.</span>
             </h1>
           </FadeIn>
           <FadeIn delay={0.2} className="prose prose-lg prose-slate prose-invert max-w-none">
-            <p>
-              I am a Systems Architect and Web Developer passionate about bridging the gap between robust server infrastructure and modern web applications.
-            </p>
-            <p>
-              My expertise revolves around designing scalable server architectures using Proxmox, LXC, and Virtual Machines, optimizing network gateways, and automating workflows with GitHub Cronjobs. 
-              I build environments that don&apos;t just work—they perform flawlessly.
-            </p>
+            <p>A Junior DevOps Engineer who builds reliable infrastructure, automates deployments, and learns through hands-on homelab projects.</p>
           </FadeIn>
         </div>
 
@@ -71,7 +65,7 @@ export default function Home() {
 
       {/* 3. FOOTER */}
       <footer className="mt-24 pt-8 border-t border-gray-900 text-sm text-gray-700 relative z-10 text-right">
-        © {new Date().getFullYear()} Budi. Engineered with precision.
+        © {new Date().getFullYear()} Fajar Budiman.
       </footer>
 
     </main>

@@ -6,21 +6,11 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ZoomIn, ZoomOut, RotateCcw, X } from 'lucide-react';
 
-interface ZoomableImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
-  alt?: string;
-  src?: string;
-  className?: string;
-}
+type ZoomableImageProps = React.ImgHTMLAttributes<HTMLImageElement>;
 
 export default function ZoomableImage({ alt, src, className, ...props }: ZoomableImageProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scale, setScale] = useState(1);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   // Reset zoom scale saat modal dibuka atau ditutup
   const handleOpen = () => {
     setScale(1);
@@ -137,7 +127,7 @@ export default function ZoomableImage({ alt, src, className, ...props }: Zoomabl
 
           {/* Container Gambar Modal */}
           <div
-            className="w-full h-full flex items-center justify-center overflow-auto p-4 select-none"
+            className="w-full h-full flex items-center justify-start overflow-x-auto overflow-y-auto p-4 select-none"
             onClick={handleClose}
           >
             <motion.div
@@ -145,7 +135,7 @@ export default function ZoomableImage({ alt, src, className, ...props }: Zoomabl
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
               transition={{ type: "spring", damping: 26, stiffness: 320 }}
-              className="relative max-w-full max-h-full flex flex-col items-center justify-center my-auto"
+              className="relative max-h-full min-w-max flex flex-col items-center justify-center m-auto"
               onClick={(e) => e.stopPropagation()}
             >
               <div
@@ -155,7 +145,7 @@ export default function ZoomableImage({ alt, src, className, ...props }: Zoomabl
                 <img
                   src={src}
                   alt={alt || "Diagram Detail"}
-                  className="max-w-[92vw] max-h-[82vh] w-auto h-auto object-contain rounded-xl shadow-2xl border border-gray-800/80 bg-zinc-950"
+                  className="max-w-none max-h-[82vh] w-auto h-auto object-contain rounded-xl shadow-2xl border border-gray-800/80 bg-zinc-950"
                 />
               </div>
 
@@ -205,7 +195,7 @@ export default function ZoomableImage({ alt, src, className, ...props }: Zoomabl
       </span>
 
       {/* Render modal langsung di document.body via portal */}
-      {mounted && typeof document !== 'undefined' && createPortal(modalContent, document.body)}
+      {typeof window !== 'undefined' && createPortal(modalContent, document.body)}
     </>
   );
 }

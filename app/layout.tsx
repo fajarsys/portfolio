@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Budi | Systems Architect & Web Developer",
-  description: "Portfolio of Budi, specializing in server architecture, web development, and infrastructure.",
+  title: "Fajar Budiman | DevOps Engineer",
+  description: "Portfolio of Fajar Budiman, a Junior DevOps Engineer focused on infrastructure, automation, and web deployments.",
 };
 
 export default function RootLayout({

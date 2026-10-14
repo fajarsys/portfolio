@@ -1,23 +1,11 @@
 // components/ProjectList.tsx
-"use client"; // Wajib karena kita pakai tombol klik interaktif
+"use client";
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-
-export interface ProjectMeta {
-  title?: string;
-  description?: string;
-  category?: string;
-  tech?: string;
-  image?: string;
-  [key: string]: unknown;
-}
-
-export interface Project {
-  slug: string;
-  meta: ProjectMeta;
-}
+import type { Project } from '@/lib/mdx';
 
 export default function ProjectList({ projects }: { projects: Project[] }) {
   // Set tab awal ke "All" (Semua)
@@ -88,10 +76,12 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
                 {/* Thumbnail Image Container */}
                 <div className="h-48 w-full bg-gray-900 overflow-hidden relative border-b border-gray-800">
                   {project.meta.image ? (
-                    <img 
-                      src={project.meta.image} 
-                      alt={project.meta.title || "Project thumbnail"} 
-                      className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+                    <Image
+                      src={project.meta.image}
+                      alt={project.meta.title || "Project thumbnail"}
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900 to-gray-800 text-gray-600">

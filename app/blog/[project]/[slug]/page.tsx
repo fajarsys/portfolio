@@ -1,14 +1,38 @@
 // app/blog/[project]/[slug]/page.tsx
-import { getBlogPostBySlug, getProjectBySlug } from '@/lib/mdx';
+import type { Metadata } from 'next';
+import { getBlogPostBySlug, getProjectBySlug, getAllBlogPosts } from '@/lib/mdx';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
 import ZoomableImage from '@/components/ZoomableImage';
 
+interface PageProps {
+  params: Promise<{ project: string; slug: string }>;
+}
+
+export async function generateStaticParams() {
+  return getAllBlogPosts();
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { project, slug } = await params;
+  try {
+    const { meta } = getBlogPostBySlug(project, slug);
+    return {
+      title: `${meta.title || slug} | Fajar Budiman`,
+      description: meta.description,
+    };
+  } catch {
+    return {
+      title: 'Blog | Fajar Budiman',
+    };
+  }
+}
+
 const mdxComponents = {
-  img: (props: any) => <ZoomableImage {...props} />,
+  img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <ZoomableImage {...props} />,
 };
 
-export default async function BlogPost({ params }: { params: { project: string; slug: string } }) {
+export default async function BlogPost({ params }: PageProps) {
   const { project, slug } = await params;
   const { content, meta, projectSlug } = getBlogPostBySlug(project, slug);
 
@@ -16,7 +40,7 @@ export default async function BlogPost({ params }: { params: { project: string; 
   let projectTitle = projectSlug;
   try {
     const projectData = getProjectBySlug(projectSlug);
-    projectTitle = projectData.meta.title;
+    projectTitle = projectData.meta.title || projectSlug;
   } catch {
     projectTitle = projectSlug;
   }

@@ -20,7 +20,7 @@ Pertanyaan saya sederhana: *bisakah saya membangun sistem absensi yang benar-ben
 
 Jawaban saya adalah pendekatan *Security-by-Design*—bukan menambahkan keamanan di akhir, melainkan menanamnya sejak fondasi. Sebagai fokus riset skripsi, saya mengesampingkan fitur keamanan standar (seperti sesi login atau proteksi CSRF bawaan Laravel) dan memfokuskan arsitektur pada **3 pilar validasi utama** yang secara spesifik dirancang untuk menangkal kecurangan:
 
-![Workflow Arsitektur Sistem Absensi](/images/web/workflow_attendance.drawio.png)
+![Diagram workflow arsitektur sistem absensi dengan aplikasi, database, dan layanan pendukung](/images/web/absensi_k3s.drawio.png)
 
 Tiga lapis validasi ini harus dilewati secara berurutan sebelum sistem mengizinkan satu klik "Hadir":
 

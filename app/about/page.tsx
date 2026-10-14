@@ -20,7 +20,7 @@ export default function AboutPage() {
           </h1>
           
           <p className="text-xl text-gray-400 max-w-2xl leading-relaxed">
-            Saya adalah seorang Systems Architect yang berfokus pada infrastruktur server dan pengembangan web modern.
+            Junior DevOps Engineer yang membangun sistem lewat pendekatan hands-on homelab, automasi deployment, dan efisiensi infrastruktur.
           </p>
         </div>
       </div>
@@ -28,23 +28,23 @@ export default function AboutPage() {
       {/* --- CONTENT SECTION --- */}
       <div className="max-w-4xl mx-auto px-6 py-16">
         <article className="prose prose-invert prose-blue max-w-none">
-          <h2>Perjalanan & Filosofi</h2>
+          <h2>Tentang & Pendekatan Kerja</h2>
           <p>
-            Saat ini saya adalah seorang mahasiswa IT tingkat akhir yang sedang merampungkan tugas akhir (skripsi). 
-            Bagi saya, setiap proyek dan tantangan akademis adalah medan pembuktian di mana saya selalu mendedikasikan 100% upaya untuk memberikan hasil yang terbaik, baik dalam penulisan kode maupun perancangan arsitektur sistem.
+            Saya mahasiswa IT tingkat akhir dengan fokus pada DevOps dan administrasi sistem. Minat saya berkembang dari eksplorasi praktis: mengubah keterbatasan perangkat menjadi infrastruktur mandiri yang stabil. Dari eksperimen tersebut, saya mendalami pengelolaan Proxmox VE, orkestrasi container dengan K3s, serta routing jaringan aman melalui Cloudflare Tunnel dan Tailscale.
           </p>
           <p>
-            Saya sangat terinspirasi oleh filosofi Friedrich Nietzsche. Saya tidak menghindari kesulitan, melainkan <strong>menjadikan penderitaan dan tekanan sebagai bahan bakar utama</strong> menuju pencapaian tertinggi. Di dunia *engineering*, setiap sistem yang *crash*, *error* yang sulit dipecahkan, atau arsitektur yang runtuh bukanlah akhir, melainkan katalisator mutlak yang memaksa saya untuk belajar lebih keras dan membangun kembali dengan fondasi yang jauh lebih kokoh.
+            Bagi saya, arsitektur yang baik harus reliabel, terukur, dan mudah direproduksi. Saat terjadi kendala atau downtime, prioritas saya adalah menganalisis akar masalah (root cause), memitigasi risiko dengan automasi, dan merancang sistem yang memiliki ketahanan tinggi.
           </p>
           
-          <h2>Skill & Keahlian Utama</h2>
+          <h2>Fokus & Keahlian</h2>
           <p>
-            Alih-alih mengandalkan sertifikasi formal di atas kertas, saya membuktikan kompetensi saya melalui jam terbang, eksperimen brutal di lingkungan *server* nyata, dan penyelesaian masalah praktis:
+            Terbiasa bekerja langsung di lingkungan Linux dan arsitektur self-hosted:
           </p>
           <ul>
-            <li><strong>Infrastruktur & Virtualisasi:</strong> Proxmox VE, LXC, Docker, Cloudflare Tunnel</li>
-            <li><strong>Backend & Server:</strong> Linux Server Administration, Nginx, CI/CD (GitHub Actions), Cron Automation</li>
-            <li><strong>Web Development:</strong> Next.js, React, Laravel, Node.js</li>
+            <li><strong>Infrastruktur & Orkestrasi:</strong> Proxmox VE, K3s (Kubernetes), Docker, LXC</li>
+            <li><strong>Jaringan & Keamanan:</strong> Cloudflare Tunnel, Tailscale, Nginx Reverse Proxy</li>
+            <li><strong>CI/CD & Otomasi:</strong> GitHub Actions, Bash Scripting, Webhooks</li>
+            <li><strong>Pengembangan Web:</strong> Next.js, React, Node.js, Laravel</li>
           </ul>
         </article>
       </div>
