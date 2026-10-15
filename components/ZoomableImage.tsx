@@ -5,10 +5,23 @@ import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ZoomIn, ZoomOut, RotateCcw, X } from 'lucide-react';
+import Image from 'next/image';
 
-type ZoomableImageProps = React.ImgHTMLAttributes<HTMLImageElement>;
+type ZoomableImageProps = Omit<
+  React.ImgHTMLAttributes<HTMLImageElement>,
+  'src' | 'width' | 'height' | 'loading'
+> & {
+  src: string;
+  loading?: 'eager' | 'lazy';
+};
 
-export default function ZoomableImage({ alt, src, className, ...props }: ZoomableImageProps) {
+export default function ZoomableImage({ 
+  alt, 
+  src, 
+  className, 
+  loading = 'lazy',
+  ...props 
+}: ZoomableImageProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [scale, setScale] = useState(1);
   // Reset zoom scale saat modal dibuka atau ditutup
@@ -139,13 +152,14 @@ export default function ZoomableImage({ alt, src, className, ...props }: Zoomabl
               onClick={(e) => e.stopPropagation()}
             >
               <div
-                className="transition-transform duration-200 ease-out flex items-center justify-center"
+                className="transform transition-transform duration-200 ease-out flex items-center justify-center"
                 style={{ transform: `scale(${scale})`, transformOrigin: 'center center' }}
               >
-                <img
+                <Image unoptimized loading="lazy" width={800} height={450}
                   src={src}
                   alt={alt || "Diagram Detail"}
                   className="max-w-none max-h-[82vh] w-auto h-auto object-contain rounded-xl shadow-2xl border border-gray-800/80 bg-zinc-950"
+                  {...props}
                 />
               </div>
 
@@ -172,13 +186,12 @@ export default function ZoomableImage({ alt, src, className, ...props }: Zoomabl
           onClick={handleOpen}
           className="block relative rounded-2xl overflow-hidden border border-gray-800/80 bg-zinc-950/60 cursor-zoom-in transition-all duration-300 hover:border-blue-500/50 hover:shadow-2xl hover:shadow-blue-500/10"
         >
-          <img
-            src={src}
-            alt={alt || "Diagram Arsitektur"}
-            className={`w-full h-auto object-contain transition-transform duration-300 group-hover:scale-[1.01] ${className || ''}`}
-            loading="lazy"
-            {...props}
-          />
+            <Image unoptimized loading={loading} width={800} height={450}
+              src={src}
+              alt={alt || "Diagram Arsitektur"}
+              className={`w-full h-auto object-contain transition-transform duration-300 group-hover:scale-[1.01] ${className || ''}`}
+              {...props}
+            />
 
           {/* Badge Petunjuk Klik */}
           <span className="absolute bottom-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/10 text-xs font-medium text-gray-200 opacity-90 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-200 pointer-events-none shadow-lg">

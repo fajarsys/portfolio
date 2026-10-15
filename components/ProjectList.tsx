@@ -7,6 +7,8 @@ import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import type { Project } from '@/lib/mdx';
 
+const lcpProjectSlug = 'k3s-cluster';
+
 export default function ProjectList({ projects }: { projects: Project[] }) {
   // Set tab awal ke "All" (Semua)
   const [activeTab, setActiveTab] = useState("All");
@@ -80,6 +82,7 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
                       src={project.meta.image}
                       alt={project.meta.title || "Project thumbnail"}
                       fill
+                      loading={project.slug === lcpProjectSlug ? 'eager' : 'lazy'}
                       sizes="(max-width: 640px) 100vw, 50vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />

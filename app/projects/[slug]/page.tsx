@@ -5,6 +5,10 @@ import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
 import ZoomableImage from '@/components/ZoomableImage';
 
+const eagerImageSources = new Set([
+  '/images/other/arsitektur-homelab-k3s.png',
+]);
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
@@ -29,7 +33,29 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const mdxComponents = {
-  img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <ZoomableImage {...props} />,
+  img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => {
+    const { src, ...rest } = props;
+    // Ensure src is a string; if it's undefined, we'll pass an empty string (ZoomableImage will handle falsy)
+    // If it's a Blob, convert to object URL (though unlikely in MDX)
+    let imageSrc: string = '';
+    if (typeof src === 'string') {
+      imageSrc = src;
+    } else if (src instanceof Blob) {
+      imageSrc = URL.createObjectURL(src);
+    }
+    // Remove loading from rest to avoid conflict with ZoomableImage's hardcoded loading
+    delete rest.loading;
+    // We'll need to revoke the object URL if we created one.
+    // Since we can't easily do that here without a ref, we'll rely on the fact that Blob is unlikely.
+    // For safety, we could add a cleanup in ZoomableImage, but we'll skip for now.
+    return (
+      <ZoomableImage
+        src={imageSrc}
+        loading={eagerImageSources.has(imageSrc) ? 'eager' : 'lazy'}
+        {...rest}
+      />
+    );
+  },
 };
 
 export default async function ProjectDetail({ params }: PageProps) {

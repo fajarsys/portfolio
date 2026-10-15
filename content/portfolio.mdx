@@ -7,22 +7,55 @@ category: "Web Application"
 image: "/images/web/portfolio_k3s.drawio.png"
 ---
 
-## The Problem
+> **TL;DR**: Implementasi arsitektur *Hybrid GitOps* untuk web portofolio Next.js di atas klaster K3s homelab. Mengalihkan beban kompilasi berat (`npm run build`) ke server awan GitHub Actions, mendistribusikan image standalone via Docker Hub, dan mengeksekusi *zero-downtime rolling update* pada pod K3s melalui self-hosted runner lokal tanpa membebani server fisik.
 
-Kebanyakan portofolio developer itu dibuat di Vercel atau Netlify—klik *deploy*, selesai. Tidak ada yang salah dengan itu, tapi saya ingin portofolio ini menjadi lebih dari sekadar etalase proyek. Saya ingin proses *deployment*-nya sendiri menjadi bukti kompetensi saya dalam mengelola infrastruktur *cloud-native*.
+## 1. The Problem: Dilema Self-Hosting & Beban Kompilasi Baremetal
 
-Masalahnya, server saya adalah laptop bekas dengan RAM terbatas. Melakukan `npm run build` di sana? Bisa makan waktu belasan menit dan membuat semua layanan lain melambat. Saya butuh cara untuk tetap *self-hosting* tanpa membebani server fisik setiap kali ada update.
+Kebanyakan portofolio developer dibuat di Vercel atau Netlify—cukup hubungkan repositori, klik *deploy*, dan selesai. Namun bagi saya yang mendalami bidang DevOps, web portofolio ini harus menjadi lebih dari sekadar brosur visual; proses *deployment*-nya sendiri harus menjadi bukti nyata kompetensi mengelola infrastruktur *cloud-native*.
 
-## The Solution: Hybrid CI/CD & K3s Orchestration
+Tantangannya muncul dari keterbatasan perangkat keras homelab. Server saya adalah laptop bekas dengan kapasitas RAM dan prosesor yang terbatas. Ketika web ini pertama kali dikompilasi langsung di dalam kontainer Proxmox LXC lokal:
+- Setiap kali ada penambahan proyek atau artikel blog baru, eksekusi perintah `npm run build` (kompilasi TypeScript, bundling Next.js, dan optimasi CSS) menyerap 100% sumber daya CPU.
+- Kipas pendingin laptop meraung kencang, suhu melonjak, dan proses kompilasi memakan waktu hingga belasan menit.
+- Lebih buruk lagi, lonjakan beban ini menyebabkan latensi parah pada layanan lain di homelab, seperti sistem absensi kampus yang sedang aktif.
 
-Saya merancang strategi *deployment* yang memisahkan beban kompilasi berat dari server fisik, lalu menyerahkan orkestrasi aplikasi ke klaster K3s:
+Saya membutuhkan strategi yang memungkinkan saya tetap memegang kendali penuh *self-hosting* di lingkungan Kubernetes pribadi, namun tanpa membebani server fisik saat kompilasi kode berlangsung.
 
-1. **Cloud Compilation (GitHub Actions)** — Setiap kali saya *push* ke `main`, proses kompilasi berat—instalasi *dependencies*, *build* Next.js, dan pembungkusan Docker image—semuanya dijalankan di server awan GitHub. Server fisik saya tidak menyentuh proses berat ini.
-2. **Container Registry (Docker Hub)** — Image Docker yang sudah teruji (`anggaslenting178/portfolio-nextjs`) diunggah ke Docker Hub sebagai *artifact* siap pakai.
-3. **K3s Self-Hosted Runner & Zero Downtime Rollout** — Di dalam lingkungan lokal saya, agen *Self-Hosted Runner* menerima instruksi GitHub Actions. Menggunakan kredensial kubeconfig yang aman, runner mengeksekusi `kubectl rollout restart deployment portfolio-deployment`. K3s otomatis menarik image terbaru dan mengganti Pod lama dengan Pod baru secara bertahap (*rolling update*)—tanpa *downtime* sedetik pun.
-4. **Cloud-Native Ingress & Secure Exposure** — Portofolio berjalan sebagai Pod dan diatur oleh Kubernetes Service serta Ingress. Akses publik dijembatani secara aman oleh **Cloudflare Tunnel** yang juga hidup sebagai Pod di dalam klaster. Tidak ada *port* yang terbuka di router rumah saya.
+---
 
-## The Result
+## 2. Arsitektur Sistem: Hybrid GitOps Pipeline (The Solution)
 
-Hasilnya? Saya bisa mengedit kode dari mana saja, melakukan `git push`, lalu pergi membuat kopi. Ketika saya kembali, website sudah ter-update secara otomatis oleh klaster K3s. Tanpa *downtime*, tanpa membebani server fisik, dan tanpa intervensi manual. Website yang sedang Anda baca ini adalah bukti nyata bahwa ekosistem tersebut bekerja dengan presisi.
+Solusinya adalah merancang arsitektur **Hybrid CI/CD** yang memisahkan antara *lingkungan kompilasi beban berat* di awan dan *lingkungan orkestrasi runtime* di klaster K3s lokal:
+
+![Diagram alur deployment portofolio: GitHub Actions, Docker Hub, K3s Cluster, dan Cloudflare Tunnel](/images/web/portfolio_k3s.drawio.png)
+
+Alur kerja deployment berjalan secara terpadu dalam 4 tahapan otomatis:
+
+1. **Cloud Compilation Offloading (GitHub Cloud)**: Setiap kali saya melakukan `git push` ke branch `main`, GitHub Actions (`runs-on: ubuntu-latest`) segera mengambil alih beban kerja berat. Seluruh proses instalasi dependensi, optimasi aset, dan kompilasi Next.js Standalone dijalankan di infrastruktur server awan GitHub.
+2. **Container Artifact Publishing (Docker Hub)**: Hasil build dibungkus ke dalam *Docker multi-stage image* berbasis `node:24-alpine`. Image yang sangat ramping ini langsung diunggah ke Docker Hub publik (`anggaslenting178/portfolio-nextjs:latest`).
+3. **Local Dispatcher & Rolling Restart (`LXC 101`)**: Di dalam homelab saya, agen *GitHub Actions Self-Hosted Runner* menerima sinyal sukses dari tahap kompilasi. Runner lokal mengeksekusi perintah deklaratif `kubectl rollout restart deployment portfolio-deployment` menggunakan kredensial aman klaster K3s.
+4. **Zero-Downtime Rollout Pod (`agent-01`)**: K3s API Server (`k3s-nexus`) memerintahkan node pekerja `agent-01` untuk menarik image terbaru dari Docker Hub. Pod baru dinyalakan dan diuji kesiapannya melalui *readiness probe*. Setelah pod baru siap menerima trafik, barulah pod lama dihentikan secara bertahap tanpa pemadaman layanan (*zero-downtime*).
+5. **Secure Public Routing (Cloudflare Tunnel)**: Trafik publik domain `fajarsys.my.id` diarahkan oleh Pod Cloudflare Tunnel langsung ke Nginx Ingress Controller di namespace `kube-system` tanpa membuka port inbound apa pun di router internet rumah.
+
+---
+
+## 3. Tech Stack & Justifikasi Arsitektur
+
+| Komponen | Pilihan Teknologi | Alasan & Justifikasi Teknis |
+| :--- | :--- | :--- |
+| **Frontend Framework** | Next.js 16 (App Router) | Memberikan performa Server-Side Rendering (SSR) yang cepat, optimasi font dan gambar otomatis, serta integrasi konten dinamis MDX. |
+| **Styling Framework** | TailwindCSS | Memungkinkan desain utility-first yang cepat dan konsisten, mengurangi CSS kustom, dan mempercepat development dengan komponen responsif yang dapat direusi. |
+| **Containerization** | Docker Multi-Stage (Alpine) | Menggunakan mode `output: "standalone"` Next.js untuk memangkas ukuran Docker image dari >1GB menjadi hanya ~150MB, menghemat RAM pod (~60MB idle). |
+| **Orchestration** | K3s Rolling Deployment | Mengatur replikasi pod dan pergantian versi otomatis tanpa downtime via health probe bawaan k8s. |
+| **CI/CD Architecture** | Hybrid GitHub Actions | Menggabungkan komputasi kompilasi awan tanpa biaya dengan self-hosted runner lokal untuk kontrol deployment internal yang aman. |
+| **Public Gateway** | Cloudflare Tunnel Ingress | Aksesibilitas global cepat, perlindungan DDoS Cloudflare Edge, dan SSL otomatis tanpa memerlukan IP publik statis ISP. |
+
+---
+
+## 4. Key Results & Engineering Highlights
+
+Implementasi pipeline ini menghadirkan pengalaman pengembangan yang mulus (*seamless developer experience*):
+
+- **0% Beban Kompilasi pada Server Fisik**: Server homelab tetap dingin dan stabil karena kompilasi berat dipindahkan 100% ke GitHub Cloud.
+- **Zero-Downtime Rollout Teruji**: Pengunjung yang sedang membaca artikel blog tidak akan mengalami koneksi terputus saat versi web baru sedang di-deploy.
+- **Living Proof of Competence**: Website yang sedang Anda baca saat ini adalah bukti nyata bahwa ekosistem cloud-native homelab ini berjalan dengan presisi dan andal setiap hari.
 

@@ -1,39 +1,64 @@
 ---
 title: "DevOps Learning Dashboard with AI Evaluator"
-description: "Platform belajar personal yang mengkombinasikan AI-powered evaluation, automated content delivery, dan arsitektur zero-trust untuk mengukur kompetensi DevOps secara objektif."
+description: "Platform belajar personal yang mengombinasikan evaluasi berbasis AI, arsitektur Zero-Trust Tailscale, dan PostgreSQL StatefulSet di klaster K3s."
 date: "2026-07-29"
 tech: "Laravel 13, PostgreSQL StatefulSet, 9router AI, Tailscale, K3s"
 category: "Web Application"
 ---
 
-**DevOps Learning Dashboard** adalah sebuah platform evaluasi mandiri berbasis Laravel 13 yang menggunakan dua agen AI secara terpisah: satu sebagai "Guru" yang menyuplai materi pembelajaran (_Hermes_), dan satu lagi sebagai "Penguji" yang menilai kompetensi saya (_9router_). Semuanya berjalan secara tertutup (zero-trust) di atas klaster K3s yang terintegrasi dengan jaringan Tailscale VPN.
+> **TL;DR**: Platform evaluasi mandiri kompetensi DevOps berbasis Laravel 13 yang mengintegrasikan dua agen AI (*Hermes* sebagai kurator modul dan *9router* sebagai penguji objektif). Berjalan sepenuhnya di dalam lingkungan **K3s private lab** dengan proteksi jaringan **Zero-Trust Tailscale**, **PostgreSQL StatefulSet**, dan pipeline deployment via *Internal Container Registry*.
 
-## 1. The Problem
+## 1. The Problem: Belajar Otodidak Tanpa Penilai & Risiko Lab Terbuka
 
-Belajar DevOps secara mandiri punya satu kelemahan fundamental: **tidak ada yang menilai**.
+Belajar DevOps secara mandiri memiliki satu kelemahan fundamental: **tidak ada yang menilai secara objektif**.
 
-Saya bisa membaca puluhan dokumentasi tentang Nginx, Docker, atau Kubernetes, tapi bagaimana cara mengukur apakah saya benar-benar paham atau hanya sekadar menghafal perintah? Saya butuh sesuatu yang lebih dari sekadar _flashcards_—saya butuh instruktur yang bisa menguji saya dengan skenario lab nyata dan memberikan _feedback_ yang jujur.
+Saya bisa membaca puluhan bab dokumentasi tentang Nginx, Docker, atau manifest Kubernetes, lalu menjalankannya hingga berhasil. Namun bagaimana cara mengukur apakah konfigurasi tersebut sudah memenuhi standar industri (*best practices*) atau sekadar beruntung bekerja (*it works on my machine*)? Saya butuh instruktur yang mampu memberikan skenario uji coba nyata, menguji pemahaman konsep saya secara mendalam, dan memberikan kritik teknis yang jujur.
 
-## 2. Arsitektur Sistem (The Solution)
+Tantangan kedua datang dari sisi keamanan dan kestabilan sistem. Pada prototipe awal yang dijalankan di satu kontainer Proxmox LXC:
+- **Beban AI Mengunci Basis Data**: Proses evaluasi AI yang melibatkan pengiriman kode jawaban dan inferensi multi-LLM kerap memakan waktu (*long-running requests*). Hal ini sering memicu *lock* koneksi pada database PostgreSQL lokal LXC.
+- **Risiko Ekspos Lab ke Internet**: Dashboard ini memuat antarmuka *live code editor*, kredensial API key berbagai penyedia LLM, serta data evaluasi pribadi. Mengekspos dashboard ke internet via *port forwarding* router konvensional sangat berbahaya terhadap serangan bot dan pencurian kredensial.
+- **Ketiadaan Isolasi Data**: Pembaruan kode dashboard berisiko merusak tabel histori penilaian jika database menyatu dalam siklus hidup kontainer aplikasi.
 
-Untuk memecahkan masalah itu, saya membangun ekosistem di mana AI mengambil alih peran sebagai pengajar dan penguji.
+Saya butuh arsitektur yang mengisolasi aplikasi ke dalam pod independen, menjamin persistensi data penilaian, dan membentengi seluruh akses dalam jaringan privat *Zero-Trust*.
+
+---
+
+## 2. Arsitektur Sistem: Dual-AI Engine & Private K3s Topology (The Solution)
+
+Solusinya adalah membangun ekosistem laboratorium privat di mana dua agen AI mengambil alih peran edukasi, sementara klaster K3s dan Tailscale menjamin keamanan dan kestabilan komputasinya:
 
 ![Diagram workflow arsitektur DevOps Dashboard untuk pengembangan, deployment, dan pemantauan aplikasi](/images/web/dashboard_k3s.drawio.png)
-Arsitektur ini terdiri dari dua pilar AI utama:
 
-1. **Hermes (The Content Autopilot)**: Bertugas menyusun dan menyuntikkan modul-modul pembelajaran secara otomatis ke dalam dashboard. Pengiriman dilakukan melalui dua jalur (_fallback_): **REST API** untuk pengiriman masal, atau **Headless Browser Mode** (`?ai_mode=1`) yang men-submit _form_ web layaknya manusia.
-2. **9router (The Smart Evaluator)**: Bertindak sebagai _API gateway_ yang mengorkestrasi beberapa model AI (Gemini, Groq, OpenRouter). Saat saya mengirim jawaban tes, 9router mengevaluasinya secara detail, menghasilkan **skor numerik** beserta _breakdown_ per kriteria.
+### 1. Dual-AI Agent Interaction
+Sistem pembelajaran ini digerakkan oleh dua agen kecerdasan buatan dengan peran terpisah:
+1. **Hermes (The Content Autopilot)**: Agen kurator yang bertugas menyusun skenario lab baru, soal arsitektur, dan materi pemecahan masalah (*troubleshooting*). Hermes menyuntikkan materi secara berkala melalui dua saluran: **REST API Internal** untuk injeksi massal, atau **Headless Browser Mode** (`?ai_mode=1`) sebagai mekanisme *fallback* simulasi pengguna manusia.
+2. **9router (The Multi-Model AI Evaluator)**: Berperan sebagai gerbang API cerdas (*AI Gateway*) yang mengorkestrasi model bahasa besar (seperti Google Gemini, Groq Llama-3, dan OpenRouter). Ketika saya mengumpulkan solusi lab, 9router menganalisis sintaks kode, efisiensi perintah, serta kepatuhan standar keamanan, kemudian mengembalikan **skor numerik (0–100)** beserta *breakdown* analisis teknis.
 
-## 3. Tech Stack & Justifikasi
+### 2. Topologi Orkestrasi Klaster K3s & Jaringan Privat
+Berbeda dengan web Portofolio dan Sistem Absensi yang melayani publik, Dashboard ini **100% Privat dan Tertutup**:
+- **Dashboard App Pod (`agent-01`)**: Menjalankan antarmuka Laravel 13, engine rendering Markdown, dan editor kode interaktif (CodeMirror).
+- **PostgreSQL 16 StatefulSet (`db-01`)**: Berjalan di node database terisolasi dengan **PersistentVolumeClaim (PVC)** terdedikasi. Data modul belajar, riwayat nilai ujian, dan token audit AI tersimpan permanen dan kebal terhadap siklus restart pod aplikasi.
+- **Tailscale Mesh Ingress (Zero Attack Surface)**: Dashboard tidak memiliki domain publik dan tidak melewati Cloudflare Tunnel. Akses hanya dibuka melalui Pod **Tailscale Gateway** di dalam klaster K3s. Hanya perangkat laptop atau ponsel saya yang telah terotentikasi di jaringan VPN *mesh* Tailscale yang dapat membuka dashboard ini.
+- **Local Registry CI/CD**: Setiap pembaruan kode aplikasi di-push ke repositori, agen runner `LXC 101` mengompilasi Docker image dan menyimpannya di **Internal Registry (`10.0.0.101:5000`)**, lalu memicu *rolling update* otomatis tanpa menggunakan kuota bandwidth internet luar.
 
-- **Laravel 13**: Dipilih karena arsitektur _monolith_-nya yang matang memungkinkan saya membangun backend (API untuk Hermes) dan frontend (Dashboard) secara cepat tanpa _overhead_ yang berlebihan.
-- **PostgreSQL StatefulSet**: Berjalan di dalam K3s sebagai *StatefulSet* dengan penyimpanan persisten (PVC), mengamankan data riwayat penilaian AI dari siklus hidup pod.
-- **9router AI**: Memungkinkan saya beralih dari Gemini ke model AI lain kapan pun dengan _zero-code change_, mencegah ketergantungan pada satu vendor (Vendor Lock-in).
-- **Tailscale & K3s Gateway**: Menghubungkan klaster K3s dengan node 9router secara _peer-to-peer_. Ini memastikan keamanan _Zero-Trust_ — saya tidak perlu membuka _port_ publik apapun di router rumah saya.
-- **K3s CI/CD Rollout**: Setiap `git push` memicu build image ke *local registry* dan memicu *rolling restart* Pod di K3s secara otomatis tanpa interupsi.
+---
 
-## 4. Key Features & Hasil Akhir
+## 3. Tech Stack & Justifikasi Arsitektur
 
-Hasilnya adalah sebuah ekosistem belajar mandiri yang _self-sustaining_. Tidak ada kelas dan jadwal kuliah—hanya saya, terminal, _code editor_ bawaan (CodeMirror dengan _live preview_), dan AI yang siap memberikan skor objektif kapan pun.
+| Komponen | Pilihan Teknologi | Alasan & Justifikasi Teknis |
+| :--- | :--- | :--- |
+| **Backend Framework** | Laravel 13 & PHP 8.3 | Arsitektur monolitik tangguh yang memungkinkan pengelolaan API backend untuk Hermes sekaligus antarmuka web interaktif secara efisien. |
+| **Data Persistence** | PostgreSQL 16 StatefulSet | Menangani data relasional kompleks dan log JSON evaluasi AI dengan integritas transaksi tinggi serta proteksi storage PVC K3s. |
+| **AI Gateway** | 9router Orchestrator | Mengeliminasi ketergantungan pada satu vendor (*Zero Vendor Lock-in*); memungkinkan perpindahan dinamis antar model AI (Gemini/Groq/OpenRouter). |
+| **Security & Network** | Tailscale WireGuard Mesh | Mengamankan seluruh komunikasi lab dengan enkripsi ujung-ke-ujung tanpa membuka satu pun port publik di router fisik. |
+| **Deployment Engine** | K3s + Local Registry (`10.0.0.101:5000`) | Menjamin siklus build dan deployment aplikasi berlangsung cepat di jaringan LAN lokal tanpa latensi upload internet. |
 
-Platform ini tidak hanya membuktikan bahwa saya bisa membangun aplikasi berbasis Laravel, tetapi juga membuktikan kemampuan saya merancang **arsitektur terintegrasi** yang menggabungkan _Software Engineering_, _Artificial Intelligence_, dan _Secure Networking (Tailscale)_ di dalam satu ekosistem _homelab_.
+---
+
+## 4. Key Results & Engineering Highlights
+
+Implementasi lab belajar privat ini memberikan dampak nyata pada proses pembelajaran DevOps:
+
+- **Feedback Objektif Kapan Pun**: Mampu mengevaluasi ratusan tantangan konfigurasi teknis secara otomatis dan konsisten tanpa perlu bergantung pada instruktur manusia.
+- **Keamanan Tingkat Tinggi**: Nol ekspos publik. Seluruh aliran data API evaluator AI dan basis data terlindungi penuh di balik enkripsi jaringan Tailscale.
+- **Resiliensi Data Teruji**: Uji coba *rolling restart* pod aplikasi berulang kali tidak pernah mengganggu data riwayat penilaian berkat pemisahan arsitektur StatefulSet pada node database.
