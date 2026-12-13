@@ -62,33 +62,33 @@ export default async function BlogPost({ params }: PageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-[#0A0A0A] text-[#ededed]">
+    <main className="min-h-screen bg-[#09090b] text-[#fafafa]">
       {/* --- HERO SECTION --- */}
-      <div className="border-b border-gray-800 bg-black/20 py-20">
+      <div className="border-b border-zinc-800/80 bg-[#09090b] py-16 lg:py-20">
         <div className="max-w-4xl mx-auto px-6">
           {/* Breadcrumb Navigation */}
-          <nav className="flex items-center gap-2 text-sm mb-8 text-gray-400">
-            <Link href="/" className="text-blue-500 hover:underline">
+          <nav className="flex items-center gap-2 text-xs font-mono mb-10 text-zinc-500">
+            <Link href="/" className="text-zinc-400 hover:text-white transition-colors">
               Beranda
             </Link>
-            <span>→</span>
-            <Link href={`/projects/${projectSlug}`} className="text-blue-500 hover:underline">
+            <span>/</span>
+            <Link href={`/projects/${projectSlug}`} className="text-zinc-400 hover:text-white transition-colors">
               {projectTitle}
             </Link>
-            <span>→</span>
-            <span className="text-gray-300">Blog</span>
+            <span>/</span>
+            <span className="text-zinc-200">Blog</span>
           </nav>
-          
-          <span className="text-emerald-400 font-mono text-sm uppercase tracking-widest mb-4 block">
-            📝 Development Blog
+
+          <span className="text-emerald-400 font-mono text-xs uppercase tracking-widest mb-3 block">
+            Development Blog
           </span>
-          
-          <h1 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tighter">
+
+          <h1 className="text-3xl md:text-5xl font-semibold text-[#fafafa] mb-5 tracking-[-0.04em] leading-[1.08]">
             {meta.title}
           </h1>
-          
+
           {meta.description && (
-            <p className="text-xl text-gray-400 max-w-2xl leading-relaxed mb-6">
+            <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed mb-6">
               {meta.description}
             </p>
           )}
@@ -116,10 +116,10 @@ export default async function BlogPost({ params }: PageProps) {
       </div>
 
       {/* --- FOOTER NAV --- */}
-      <div className="max-w-4xl mx-auto px-6 py-20 border-t border-gray-800 text-center">
-        <Link 
+      <div className="max-w-4xl mx-auto px-6 py-20 border-t border-zinc-800/80 text-center">
+        <Link
           href={`/projects/${projectSlug}`}
-          className="inline-block bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 px-8 rounded-xl transition"
+          className="inline-flex items-center justify-center rounded-full border border-zinc-800 bg-[#111113] hover:border-zinc-600 text-zinc-200 hover:text-white font-medium text-sm py-2.5 px-6 transition-colors"
         >
           ← Kembali ke {projectTitle}
         </Link>

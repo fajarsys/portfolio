@@ -64,29 +64,35 @@ export default async function ProjectDetail({ params }: PageProps) {
   const blogPosts = getBlogPostsByProject(slug);
 
   return (
-    <main className="min-h-screen bg-[#0A0A0A] text-[#ededed]">
+    <main className="min-h-screen bg-[#09090b] text-[#fafafa]">
       {/* --- HERO SECTION --- */}
-      <div className="border-b border-gray-800 bg-black/20 py-20">
+      <div className="border-b border-zinc-800/80 bg-[#09090b] py-16 lg:py-20">
         <div className="max-w-4xl mx-auto px-6">
-          <Link href="/" className="text-blue-500 hover:underline mb-8 block text-sm">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-zinc-800 bg-[#111113] text-xs font-mono text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors mb-10"
+          >
             ← Kembali ke Beranda
           </Link>
-          
-          <span className="text-blue-400 font-mono text-sm uppercase tracking-widest mb-4 block">
+
+          <span className="text-zinc-400 font-mono text-xs uppercase tracking-widest mb-3 block">
             {meta.category || "Project Showcase"}
           </span>
-          
-          <h1 className="text-5xl md:text-6xl font-black text-white mb-6 tracking-tighter">
+
+          <h1 className="text-4xl md:text-5xl font-semibold text-[#fafafa] mb-5 tracking-[-0.04em] leading-[1.08]">
             {meta.title}
           </h1>
-          
-          <p className="text-xl text-gray-400 max-w-2xl leading-relaxed mb-8">
+
+          <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed mb-8">
             {meta.description}
           </p>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             {meta.tech?.split(',').map((item: string) => (
-              <span key={item} className="px-4 py-2 rounded-full bg-gray-900 border border-gray-800 text-xs font-mono">
+              <span
+                key={item}
+                className="px-2.5 py-1 rounded-[6px] bg-[#111113] border border-zinc-800 text-xs font-mono text-zinc-300"
+              >
                 {item.trim()}
               </span>
             ))}
@@ -161,11 +167,16 @@ export default async function ProjectDetail({ params }: PageProps) {
       )}
 
       {/* --- FOOTER CTA --- */}
-      <div className="max-w-4xl mx-auto px-6 py-20 border-t border-gray-800 text-center">
-        <h3 className="text-2xl font-bold mb-4">Tertarik dengan proyek ini?</h3>
-        <Link 
-          href="mailto:budimanfajar145@gmail.com" 
-          className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl transition"
+      <div className="max-w-4xl mx-auto px-6 py-20 border-t border-zinc-800/80 text-center">
+        <span className="font-mono text-xs uppercase tracking-widest text-zinc-500 block mb-3">
+          Collaboration
+        </span>
+        <h3 className="text-2xl font-semibold tracking-[-0.02em] text-[#fafafa] mb-6">
+          Tertarik dengan proyek ini?
+        </h3>
+        <Link
+          href="mailto:budimanfajar145@gmail.com"
+          className="inline-flex items-center justify-center rounded-full bg-[#fafafa] text-[#09090b] hover:bg-zinc-200 font-medium text-sm py-2.5 px-6 transition-colors"
         >
           Hubungi Saya
         </Link>

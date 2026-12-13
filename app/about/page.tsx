@@ -3,23 +3,26 @@ import { ArrowLeft } from 'lucide-react';
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#0A0A0A] text-[#ededed]">
+    <main className="min-h-screen bg-[#09090b] text-[#fafafa]">
       {/* --- HERO SECTION --- */}
-      <div className="border-b border-gray-800 bg-black/20 py-20">
+      <div className="border-b border-zinc-800/80 bg-[#09090b] py-16 lg:py-20">
         <div className="max-w-4xl mx-auto px-6">
-          <Link href="/" className="text-blue-500 hover:underline mb-8 flex items-center gap-2 text-sm">
-            <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-zinc-800 bg-[#111113] text-xs font-mono text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors mb-10"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
           </Link>
-          
-          <span className="text-blue-400 font-mono text-sm uppercase tracking-widest mb-4 block">
+
+          <span className="text-zinc-400 font-mono text-xs uppercase tracking-widest mb-3 block">
             Personal Profile
           </span>
-          
-          <h1 className="text-5xl md:text-6xl font-black text-white mb-6 tracking-tighter">
+
+          <h1 className="text-4xl md:text-5xl font-semibold text-[#fafafa] mb-5 tracking-[-0.04em] leading-[1.08]">
             Tentang Saya
           </h1>
-          
-          <p className="text-xl text-gray-400 max-w-2xl leading-relaxed">
+
+          <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed">
             Junior DevOps Engineer yang membangun sistem lewat pendekatan hands-on homelab, automasi deployment, dan efisiensi infrastruktur.
           </p>
         </div>

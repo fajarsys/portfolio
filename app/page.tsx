@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getProjects } from '@/lib/mdx';
 import ProjectList from '@/components/ProjectList';
 import FadeIn from '@/components/FadeIn';
-import { Mail, Server, User } from 'lucide-react';
+import { ArrowUpRight, Mail, Server, User } from 'lucide-react';
 
 const GithubIcon = ({ className }: { className?: string }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -15,59 +15,141 @@ export default function Home() {
   const projects = getProjects();
 
   return (
-    <main className="relative min-h-screen max-w-7xl mx-auto py-12 px-6 lg:px-12">
-      
-      {/* 🌟 AKSEN GRADIEN (Replikasi sudut buram) */}
-      <div className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500/10 rounded-full blur-[128px]"></div>
-      <div className="absolute bottom-0 right-0 translate-x-1/2 translate-y-1/2 w-64 h-64 bg-purple-500/10 rounded-full blur-[128px]"></div>
+    <div className="relative min-h-screen bg-[#09090b] text-[#fafafa]">
+      {/* Blueprint grid background fading smoothly into canvas */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px] bg-blueprint-grid [mask-image:radial-gradient(ellipse_80%_60%_at_50%_0%,#000_55%,transparent_100%)]"
+      />
 
-      {/* 1. NAVBAR ATAS */}
-      <nav className="flex items-center justify-between mb-24 relative z-10">
-        <div className="text-2xl font-black text-white flex items-center gap-2">
-          <Server className="w-8 h-8 text-blue-500" />
-          <span>FAJAR<span className="text-blue-500">.</span></span>
-        </div>
-        <div className="flex gap-6 text-xl text-gray-500">
-          {/* Tombol About Me / Personal Page */}
-          <Link href="/about" className="hover:text-white transition" title="Tentang Saya">
-            <User className="w-6 h-6" />
+      {/* 1. TOP NAV BAR (Aligned with content container, non-sticky so it doesn't compete with sticky hero) */}
+      <header className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 pt-8">
+        <nav className="pb-6 border-b border-zinc-800/80 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 text-sm sm:text-base font-semibold tracking-tight text-white">
+            <Server className="w-5 h-5 text-[#0070f3] shrink-0" />
+            <span>DevOps &amp; Backend Developer</span>
           </Link>
-          <Link href="mailto:budimanfajar145@gmail.com" className="hover:text-white transition" title="Email"><Mail className="w-6 h-6" /></Link>
-          <Link href="https://github.com/fajarsys" target="_blank" className="hover:text-white transition" title="GitHub"><GithubIcon className="w-6 h-6" /></Link>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-[6px] border border-zinc-800 bg-[#111113] text-xs font-medium text-zinc-300 hover:text-white hover:border-zinc-600 transition-colors"
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>About</span>
+            </Link>
+            <Link
+              href="mailto:budimanfajar145@gmail.com"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] border border-zinc-800 bg-[#111113] text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors"
+              title="Email"
+            >
+              <Mail className="w-4 h-4" />
+            </Link>
+            <Link
+              href="https://github.com/fajarsys"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] border border-zinc-800 bg-[#111113] text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors"
+              title="GitHub"
+            >
+              <GithubIcon className="w-4 h-4" />
+            </Link>
+          </div>
+        </nav>
+      </header>
+
+      {/* 2. MAIN CONTENT */}
+      <main className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12 py-10 lg:py-14">
+        <div className="flex flex-col lg:flex-row gap-14 lg:gap-20">
+          {/* === LEFT: HERO === */}
+          <div className="lg:w-[44%] flex flex-col self-start lg:sticky lg:top-12">
+            <FadeIn delay={0.05}>
+              <span className="block text-base sm:text-lg font-medium text-zinc-400 mb-1.5 tracking-tight">
+                Hi, I&apos;m
+              </span>
+              <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-semibold text-[#fafafa] mb-6 tracking-[-0.04em] leading-[1.06]">
+                Fajar Budiman.
+              </h1>
+            </FadeIn>
+
+            <FadeIn delay={0.12} className="space-y-4 text-[15px] leading-relaxed text-zinc-400">
+              <p>
+                I design and operate self-hosted infrastructure and web applications—bridging bare-metal virtualization, Kubernetes orchestration, and modern full-stack engineering.
+              </p>
+              <p>
+                My work centers on Proxmox VE, K3s clusters, zero-trust networking via Cloudflare Tunnel and Tailscale, and automated CI/CD pipelines that keep deployments reproducible and resilient.
+              </p>
+            </FadeIn>
+
+            {/* Spec-Sheet Summary Strip */}
+            <FadeIn delay={0.18}>
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 rounded-[12px] border border-zinc-800 bg-[#111113] divide-y sm:divide-y-0 sm:divide-x divide-zinc-800">
+                <div className="p-3.5">
+                  <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+                    </span>
+                    <span>Orchestration</span>
+                  </div>
+                  <div className="text-xs font-medium text-zinc-200">K3s · Proxmox VE</div>
+                </div>
+                <div className="p-3.5">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
+                    Networking
+                  </div>
+                  <div className="text-xs font-medium text-zinc-200">Cloudflare · Tailscale</div>
+                </div>
+                <div className="p-3.5">
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 mb-1">
+                    Delivery
+                  </div>
+                  <div className="text-xs font-medium text-zinc-200">GitHub Actions · IaC</div>
+                </div>
+              </div>
+
+              {/* Bimodal Pill CTAs */}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link
+                  href="mailto:budimanfajar145@gmail.com"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#fafafa] text-[#09090b] hover:bg-zinc-200 active:scale-[0.98] px-5 py-2.5 text-sm font-medium transition-all"
+                >
+                  <span>Hubungi Saya</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/about"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-[#111113] text-zinc-200 hover:border-zinc-600 hover:text-white active:scale-[0.98] px-5 py-2.5 text-sm font-medium transition-all"
+                >
+                  <span>Tentang &amp; Stack</span>
+                </Link>
+              </div>
+            </FadeIn>
+          </div>
+
+          {/* === RIGHT: PROJECTS === */}
+          <div className="lg:w-[56%]">
+            <FadeIn delay={0.08} className="mb-8">
+              <span className="font-mono text-xs font-medium uppercase tracking-widest text-zinc-500 block mb-2">
+                Selected Work
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-[#fafafa] tracking-[-0.03em]">
+                Projects &amp; Architecture
+              </h2>
+            </FadeIn>
+
+            <ProjectList projects={projects} />
+          </div>
         </div>
-      </nav>
-
-      {/* 2. KONTEN UTAMA (Container Flex) */}
-      <div className="flex flex-col lg:flex-row gap-16 relative z-10">
-        
-        {/* === SISI KIRI: HERO (Welcome) === */}
-        <div className="lg:w-1/2 flex flex-col self-start lg:sticky lg:top-32 mb-16 lg:mb-0">
-          <FadeIn delay={0.1}>
-            <h1 className="text-6xl md:text-7xl font-black text-white mb-8 tracking-tighter">
-              Hi, I&apos;m <span className="text-blue-500">Fajar Budiman.</span>
-            </h1>
-          </FadeIn>
-          <FadeIn delay={0.2} className="prose prose-lg prose-slate prose-invert max-w-none">
-            <p>A Junior DevOps Engineer who builds reliable infrastructure, automates deployments, and learns through hands-on homelab projects.</p>
-          </FadeIn>
-        </div>
-
-        {/* === SISI KANAN: PROJECTS (Kartu-kartu) === */}
-        <div className="lg:w-1/2 lg:pl-16">
-          <h2 className="text-5xl font-extrabold text-white mb-8 tracking-tight">Projects</h2>
-
-          {/* Kita panggil komponen interaktif di sini dan masukkan data projects */}
-          <ProjectList projects={projects} />
-          
-        </div>
-
-      </div>
+      </main>
 
       {/* 3. FOOTER */}
-      <footer className="mt-24 pt-8 border-t border-gray-900 text-sm text-gray-700 relative z-10 text-right">
-        © {new Date().getFullYear()} Fajar Budiman.
+      <footer className="relative z-10 border-t border-zinc-800/80 mt-16">
+        <div className="max-w-7xl mx-auto px-6 lg:px-12 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+          <span>BUDI. · ENGINEERED ON HOMELAB K3S</span>
+          <span>© {new Date().getFullYear()} Budi.</span>
+        </div>
       </footer>
-
-    </main>
+    </div>
   );
 }
