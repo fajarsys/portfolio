@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getBlogPostBySlug, getProjectBySlug, getAllBlogPosts } from '@/lib/mdx';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import Link from 'next/link';
+import { Calendar } from 'lucide-react';
 import ZoomableImage from '@/components/ZoomableImage';
 
 interface PageProps {
@@ -29,23 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const mdxComponents = {
-  img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => {
-    const { src, ...rest } = props;
-    // Ensure src is a string; if it's undefined, we'll pass an empty string (ZoomableImage will handle falsy)
-    // If it's a Blob, convert to object URL (though unlikely in MDX)
-    let imageSrc: string = '';
-    if (typeof src === 'string') {
-      imageSrc = src;
-    } else if (src instanceof Blob) {
-      imageSrc = URL.createObjectURL(src);
-    }
-    // Remove loading from rest to avoid conflict with ZoomableImage's hardcoded loading
-    delete rest.loading;
-    // We'll need to revoke the object URL if we created one.
-    // Since we can't easily do that here without a ref, we'll rely on the fact that Blob is unlikely.
-    // For safety, we could add a cleanup in ZoomableImage, but we'll skip for now.
-    return <ZoomableImage src={imageSrc} {...rest} />;
-  },
+  img: ZoomableImage,
 };
 
 export default async function BlogPost({ params }: PageProps) {
@@ -79,8 +64,8 @@ export default async function BlogPost({ params }: PageProps) {
             <span className="text-zinc-200">Blog</span>
           </nav>
 
-          <span className="text-emerald-400 font-mono text-xs uppercase tracking-widest mb-3 block">
-            Development Blog
+          <span className="text-zinc-400 font-mono text-xs mb-3 block">
+            Development blog
           </span>
 
           <h1 className="text-3xl md:text-5xl font-semibold text-[#fafafa] mb-5 tracking-[-0.04em] leading-[1.08]">
@@ -93,10 +78,10 @@ export default async function BlogPost({ params }: PageProps) {
             </p>
           )}
 
-          <div className="flex items-center gap-4 text-sm text-gray-500">
+          <div className="flex items-center gap-4 text-xs font-mono text-zinc-500">
             {meta.date && (
-              <time className="flex items-center gap-2">
-                <span>📅</span>
+              <time className="flex items-center gap-2 tabular-nums">
+                <Calendar className="w-4 h-4 text-zinc-500" strokeWidth={1.5} />
                 {new Date(meta.date).toLocaleDateString('id-ID', {
                   year: 'numeric',
                   month: 'long',
@@ -119,7 +104,7 @@ export default async function BlogPost({ params }: PageProps) {
       <div className="max-w-4xl mx-auto px-6 py-20 border-t border-zinc-800/80 text-center">
         <Link
           href={`/projects/${projectSlug}`}
-          className="inline-flex items-center justify-center rounded-full border border-zinc-800 bg-[#111113] hover:border-zinc-600 text-zinc-200 hover:text-white font-medium text-sm py-2.5 px-6 transition-colors"
+          className="inline-flex items-center justify-center rounded-full border border-zinc-800 bg-[#111113] hover:border-zinc-600 text-zinc-200 hover:text-[#fafafa] font-medium text-sm py-2 px-6 transition-colors"
         >
           ← Kembali ke {projectTitle}
         </Link>

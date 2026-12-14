@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fajar Budiman | DevOps Engineer",
-  description: "Portfolio of Fajar Budiman, a Junior DevOps Engineer focused on infrastructure, automation, and web deployments.",
+  title: "Fajar Budiman | DevOps & Backend Developer",
+  description: "Portfolio of Fajar Budiman — self-hosted K3s infrastructure, Proxmox baremetal clusters, and backend web systems.",
 };
 
 export default function RootLayout({

@@ -11,7 +11,7 @@ type ZoomableImageProps = Omit<
   React.ImgHTMLAttributes<HTMLImageElement>,
   'src' | 'width' | 'height' | 'loading'
 > & {
-  src: string;
+  src?: string;
   loading?: 'eager' | 'lazy';
 };
 
@@ -19,7 +19,7 @@ export default function ZoomableImage({
   alt, 
   src, 
   className, 
-  loading = 'lazy',
+  loading = 'eager',
   ...props 
 }: ZoomableImageProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -140,31 +140,39 @@ export default function ZoomableImage({
 
           {/* Container Gambar Modal */}
           <div
-            className="w-full h-full flex items-center justify-start overflow-x-auto overflow-y-auto p-4 select-none"
+            className={`w-full h-full flex overflow-auto p-3 sm:p-6 select-none ${
+              scale > 1 ? 'items-start justify-start' : 'items-center justify-center'
+            }`}
             onClick={handleClose}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ type: "spring", damping: 26, stiffness: 320 }}
-              className="relative max-h-full min-w-max flex flex-col items-center justify-center m-auto"
+              exit={{ scale: 0.94, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative flex flex-col items-center justify-center m-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div
-                className="transform transition-transform duration-200 ease-out flex items-center justify-center"
-                style={{ transform: `scale(${scale})`, transformOrigin: 'center center' }}
-              >
-                <Image unoptimized loading="lazy" width={800} height={450}
-                  src={src}
-                  alt={alt || "Diagram Detail"}
-                  className="max-w-none max-h-[82vh] w-auto h-auto object-contain rounded-xl shadow-2xl border border-gray-800/80 bg-zinc-950"
-                  {...props}
-                />
-              </div>
+              <Image
+                unoptimized
+                loading="lazy"
+                width={800}
+                height={450}
+                src={src}
+                alt={alt || "Diagram Detail"}
+                style={
+                  scale > 1
+                    ? { width: `${Math.round(scale * 92)}vw`, maxWidth: 'none', maxHeight: 'none' }
+                    : undefined
+                }
+                className={`${
+                  scale === 1 ? 'max-w-[92vw] max-h-[78vh] w-auto h-auto' : 'h-auto'
+                } object-contain rounded-xl shadow-2xl border border-zinc-800 bg-zinc-950 transition-[width] duration-150`}
+                {...props}
+              />
 
               {alt && (
-                <div className="mt-3 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-gray-800 text-xs text-gray-300 font-mono shadow-lg text-center max-w-xl truncate">
+                <div className="mt-3 px-4 py-1.5 rounded-full bg-zinc-900/90 border border-zinc-800 text-xs text-zinc-300 font-mono shadow-lg text-center max-w-[90vw] sm:max-w-xl truncate">
                   {alt}
                 </div>
               )}

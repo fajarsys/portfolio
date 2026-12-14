@@ -9,9 +9,8 @@
 :root {
   --bg-canvas: #09090b;
   --bg-elevated: #111113;
-  --bg-inset: #18181b;
+  --bg-hover: #18181b;
   --border-hairline: #27272a;
-  --border-hairline-strong: #3f3f46;
   --text-ink: #fafafa;
   --text-body: #a1a1aa;
   --text-mute: #71717a;
@@ -22,11 +21,4 @@ body {
   background-color: var(--bg-canvas);
   color: var(--text-ink);
   font-family: var(--font-sans);
-}
-
-.bg-blueprint-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 48px 48px;
 }

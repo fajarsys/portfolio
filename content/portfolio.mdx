@@ -5,6 +5,8 @@ date: "2026-06-28"
 tech: "Next.js, TailwindCSS, GitHub Actions, Docker, K3s, Kubernetes"
 category: "Web Application"
 image: "/images/web/portfolio_k3s.drawio.png"
+repo: "https://github.com/fajarsys/portfolio"
+demo: "https://fajarsys.my.id"
 ---
 
 > **TL;DR**: Implementasi arsitektur *Hybrid GitOps* untuk web portofolio Next.js di atas klaster K3s homelab. Mengalihkan beban kompilasi berat (`npm run build`) ke server awan GitHub Actions, mendistribusikan image standalone via Docker Hub, dan mengeksekusi *zero-downtime rolling update* pada pod K3s melalui self-hosted runner lokal tanpa membebani server fisik.

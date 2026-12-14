@@ -4,6 +4,8 @@ description: "Sistem presensi anti-kecurangan dengan 3 pilar validasi keamanan (
 date: "2026-07-20"
 tech: "Laravel, K3s, Reverb, MySQL StatefulSet, TOTP, Geolocation"
 category: "Web Application"
+repo: "https://github.com/fajarsys/QR-Absensi"
+demo: "https://absensimercusuar.biz.id/"
 ---
 
 > **TL;DR**: Riset skripsi yang menghasilkan platform presensi anti-kecurangan berdaya tahan tinggi melalui pendekatan *Security-by-Design* (Dynamic TOTP 15 detik, Haversine Geofencing, & Device Binding). Dimigrasikan dari kontainer monolitik LXC ke arsitektur **K3s decoupled pods (Laravel App + Reverb WebSocket)** dan **MySQL StatefulSet**, menjamin ketersediaan *real-time* dan integritas data tanpa ketergantungan VPS sewaan.

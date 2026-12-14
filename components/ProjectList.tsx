@@ -1,14 +1,9 @@
 // components/ProjectList.tsx
 "use client";
 
-import { useState, MouseEvent } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import {
-  motion,
-  AnimatePresence,
-  useMotionValue,
-  useMotionTemplate,
-} from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 
 export interface ProjectMeta {
@@ -26,17 +21,6 @@ export interface Project {
 }
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  function handleMouseMove({ currentTarget, clientX, clientY }: MouseEvent<HTMLAnchorElement>) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
-
-  const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${mouseX}px ${mouseY}px, rgba(255, 255, 255, 0.06), transparent 80%)`;
-
   const techItems = project.meta.tech
     ? project.meta.tech.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 3)
     : [];
@@ -44,9 +28,9 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
     <motion.div
       layout
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
+      exit={{ opacity: 0, scale: 0.98 }}
       transition={{
         duration: 0.28,
         delay: Math.min(index * 0.04, 0.2),
@@ -56,41 +40,33 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
     >
       <Link
         href={`/projects/${project.slug}`}
-        onMouseMove={handleMouseMove}
-        className="group relative flex flex-col h-full border border-zinc-800 rounded-[12px] hover:border-zinc-600 transition-colors bg-[#111113] overflow-hidden"
+        className="group flex flex-col h-full border border-zinc-800 rounded-xl hover:border-zinc-600 hover:bg-[#18181b]/70 transition-[border-color,background-color] duration-200 bg-[#111113] overflow-hidden"
       >
-        {/* Subtle cursor spotlight */}
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-px rounded-[12px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-          style={{ background: spotlightBg }}
-        />
-
         {/* Thumbnail Image Container */}
-        <div className="h-44 w-full bg-[#09090b] overflow-hidden relative border-b border-zinc-800">
+        <div className="h-44 w-full bg-[#09090b] overflow-hidden border-b border-zinc-800">
           {project.meta.image ? (
             <img
               src={project.meta.image}
               alt={project.meta.title || "Project thumbnail"}
-              className="object-cover w-full h-full group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+              className="object-contain p-2 w-full h-full"
             />
           ) : (
-            <div className="w-full h-full flex items-center justify-center bg-zinc-950 text-zinc-600">
-              <span className="text-xs font-mono uppercase tracking-widest">No Preview</span>
+            <div className="w-full h-full flex items-center justify-center bg-zinc-950 text-zinc-500">
+              <span className="text-xs font-mono">No preview</span>
             </div>
           )}
         </div>
 
-        <div className="p-5 flex-1 flex flex-col relative z-20">
+        <div className="p-5 flex-1 flex flex-col">
           {/* Label Kategori & Arrow */}
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <span className="font-mono text-xs text-zinc-400">
               {project.meta.category || "Project"}
             </span>
-            <ArrowUpRight className="w-4 h-4 text-zinc-600 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200" />
+            <ArrowUpRight className="w-4 h-4 text-zinc-500 group-hover:text-[#fafafa] transition-colors duration-150" strokeWidth={1.5} />
           </div>
 
-          <h3 className="text-lg font-semibold text-[#fafafa] mb-2 tracking-[-0.02em] leading-snug group-hover:text-[#3b82f6] transition-colors">
+          <h3 className="text-lg font-medium text-[#fafafa] mb-2 leading-snug group-hover:text-[#3b82f6] transition-colors duration-150">
             {project.meta.title}
           </h3>
 
@@ -99,11 +75,11 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
           </p>
 
           {techItems.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-auto pt-3 border-t border-zinc-800/70">
+            <div className="flex flex-wrap gap-2 mt-auto pt-3 border-t border-zinc-800/80">
               {techItems.map((tech) => (
                 <span
                   key={tech}
-                  className="text-[11px] font-mono bg-[#09090b] text-zinc-400 px-2 py-0.5 rounded-[6px] border border-zinc-800"
+                  className="text-xs font-mono bg-[#09090b] text-zinc-400 px-2 py-1 rounded-lg border border-zinc-800"
                 >
                   {tech}
                 </span>
@@ -138,7 +114,7 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
 
   return (
     <div>
-      {/* --- SLIDING CATEGORY PILL TABS --- */}
+      {/* --- CATEGORY PILL TABS --- */}
       <div className="flex flex-wrap gap-2 border-b border-zinc-800/80 mb-8 pb-5">
         {categories.map((category) => {
           const isActive = activeTab === category;
@@ -147,17 +123,17 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
               key={category as string}
               type="button"
               onClick={() => setActiveTab(category as string)}
-              className={`relative px-4 py-1.5 rounded-[64px] text-xs font-medium transition-colors cursor-pointer ${
+              className={`relative px-4 py-2 rounded-full text-xs font-medium transition-colors duration-150 cursor-pointer ${
                 isActive
                   ? "text-[#09090b]"
-                  : "text-zinc-400 border border-zinc-800 bg-[#111113] hover:text-zinc-100 hover:border-zinc-600"
+                  : "text-zinc-400 border border-zinc-800 bg-[#111113] hover:text-[#fafafa] hover:border-zinc-600"
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="categoryPill"
-                  transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 rounded-[64px] bg-[#fafafa]"
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 rounded-full bg-[#fafafa]"
                 />
               )}
               <span className="relative z-10">{category as string}</span>
@@ -167,7 +143,7 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
       </div>
 
       {/* --- GRID KARTU PROYEK --- */}
-      <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <AnimatePresence mode="popLayout">
           {filteredProjects.map((project: Project, index: number) => (
             <ProjectCard key={project.slug} project={project} index={index} />

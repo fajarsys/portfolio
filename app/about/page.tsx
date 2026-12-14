@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 
 export default function AboutPage() {
   return (
@@ -9,22 +10,35 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-zinc-800 bg-[#111113] text-xs font-mono text-zinc-400 hover:text-white hover:border-zinc-600 transition-colors mb-10"
+            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-zinc-800 bg-[#111113] text-xs font-mono text-zinc-400 hover:text-[#fafafa] hover:border-zinc-600 transition-colors mb-10"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Kembali ke Beranda
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.5} /> Kembali ke Beranda
           </Link>
 
-          <span className="text-zinc-400 font-mono text-xs uppercase tracking-widest mb-3 block">
-            Personal Profile
-          </span>
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-8">
+            <div>
+              <span className="text-zinc-400 font-mono text-xs mb-3 block">
+                Personal profile
+              </span>
 
-          <h1 className="text-4xl md:text-5xl font-semibold text-[#fafafa] mb-5 tracking-[-0.04em] leading-[1.08]">
-            Tentang Saya
-          </h1>
+              <h1 className="text-4xl md:text-5xl font-semibold text-[#fafafa] mb-5 tracking-[-0.04em] leading-[1.08]">
+                Tentang Saya
+              </h1>
 
-          <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed">
-            Junior DevOps Engineer yang membangun sistem lewat pendekatan hands-on homelab, automasi deployment, dan efisiensi infrastruktur.
-          </p>
+              <p className="text-lg text-zinc-400 max-w-2xl leading-relaxed">
+                Junior DevOps Engineer yang membangun sistem lewat pendekatan hands-on homelab, automasi deployment, dan efisiensi infrastruktur.
+              </p>
+            </div>
+
+            <Image
+              src="/images/fajar-budiman.jpg"
+              alt="Fajar Budiman"
+              width={176}
+              height={220}
+              priority
+              className="w-36 sm:w-44 aspect-[4/5] rounded-xl border border-zinc-800 bg-[#111113] object-cover object-top shrink-0"
+            />
+          </div>
         </div>
       </div>
 
@@ -50,6 +64,33 @@ export default function AboutPage() {
             <li><strong>Pengembangan Web:</strong> Next.js, React, Node.js, Laravel</li>
           </ul>
         </article>
+      </div>
+
+      {/* --- FOOTER CTA --- */}
+      <div className="max-w-4xl mx-auto px-6 py-16 border-t border-zinc-800/80 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div>
+          <span className="font-mono text-xs text-zinc-500 block mb-2">
+            Collaboration
+          </span>
+          <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#fafafa]">
+            Tertarik berdiskusi atau berkolaborasi?
+          </h3>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="mailto:budimanfajar145@gmail.com"
+            className="inline-flex items-center gap-2 rounded-full bg-[#fafafa] text-[#09090b] hover:bg-zinc-200 font-medium text-sm py-2 px-5 transition-colors"
+          >
+            <span>Hubungi Saya</span>
+            <ArrowUpRight className="w-4 h-4" strokeWidth={1.5} />
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-[#111113] text-zinc-300 hover:border-zinc-600 hover:text-[#fafafa] font-medium text-sm py-2 px-5 transition-colors"
+          >
+            <span>Lihat Proyek</span>
+          </Link>
+        </div>
       </div>
     </main>
   );
